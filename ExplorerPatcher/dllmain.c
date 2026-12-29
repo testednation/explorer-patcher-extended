@@ -38,6 +38,7 @@
 #include "../ep_weather_host/ep_weather_host_h.h"
 #include "XPAddressBar.h"
 #include "ServerTools.h"
+#include "ExplorerClover.h"
 IEPWeather* epw = NULL;
 CRITICAL_SECTION lock_epw;
 int prev_total_h = 0;
@@ -6414,6 +6415,7 @@ void WINAPI LoadSettings(LPARAM lParam)
 #if WITH_MAIN_PATCHER
         XPAddressBar_ReloadSettings();
         ServerTools_ReloadSettings();
+        ExplorerClover_ReloadSettings();
 
         EnterCriticalSection(&lock_epw);
 
@@ -12053,6 +12055,7 @@ DWORD Inject(BOOL bIsExplorer)
     CreateThread(NULL, 0, CheckForUpdatesThread, 5000, 0, NULL);
     XPAddressBar_Start();
     ServerTools_Start();
+    ExplorerClover_Start();
 
 
 
@@ -14152,5 +14155,15 @@ __declspec(dllexport) void CALLBACK ZZExportDiagnostics(HWND hWnd, HINSTANCE hIn
 __declspec(dllexport) void CALLBACK ZZSetupQuickLaunch(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
 {
     ServerTools_SetupClassicQuickLaunch(hWnd);
+}
+
+__declspec(dllexport) void CALLBACK ZZBrowseChromeTheme(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    ExplorerClover_BrowseChromeTheme(hWnd);
+}
+
+__declspec(dllexport) void CALLBACK ZZManageBookmarks(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    ExplorerClover_ManageBookmarks(hWnd);
 }
 #endif

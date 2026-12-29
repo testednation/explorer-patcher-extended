@@ -2233,9 +2233,14 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                                     ShellExecuteExW(&sei);
                                 }
                             }
-                            else if (!strncmp(line + 1, "diagnostics", 11) || !strncmp(line + 1, "quicklaunch", 11))
+                            else if (!strncmp(line + 1, "diagnostics", 11) || !strncmp(line + 1, "quicklaunch", 11) ||
+                                     !strncmp(line + 1, "browse_chrome_theme", 19) || !strncmp(line + 1, "manage_bookmarks", 16))
                             {
-                                BOOL bDiag = !strncmp(line + 1, "diagnostics", 11);
+                                const wchar_t* entryPoint = L"ZZSetupQuickLaunch";
+                                if (!strncmp(line + 1, "diagnostics", 11)) entryPoint = L"ZZExportDiagnostics";
+                                else if (!strncmp(line + 1, "browse_chrome_theme", 19)) entryPoint = L"ZZBrowseChromeTheme";
+                                else if (!strncmp(line + 1, "manage_bookmarks", 16)) entryPoint = L"ZZManageBookmarks";
+
                                 wchar_t dllPath[MAX_PATH];
                                 ZeroMemory(dllPath, sizeof(dllPath));
                                 SHGetFolderPathW(NULL, SPECIAL_FOLDER, NULL, SHGFP_TYPE_CURRENT, dllPath);
@@ -2245,7 +2250,7 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                                 wcscat_s(dllPath, MAX_PATH, _T(APP_RELATIVE_PATH) L"\\ExplorerPatcher.amd64.dll");
 #endif
                                 wchar_t runArgs[MAX_PATH + 64];
-                                swprintf_s(runArgs, ARRAYSIZE(runArgs), L"\"%s\",%s", dllPath, bDiag ? L"ZZExportDiagnostics" : L"ZZSetupQuickLaunch");
+                                swprintf_s(runArgs, ARRAYSIZE(runArgs), L"\"%s\",%s", dllPath, entryPoint);
                                 SHELLEXECUTEINFOW sei;
                                 ZeroMemory(&sei, sizeof(sei));
                                 sei.cbSize = sizeof(sei);

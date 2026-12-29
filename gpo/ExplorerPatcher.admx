@@ -239,5 +239,63 @@
       <enabledValue><decimal value="1" /></enabledValue>
       <disabledValue><decimal value="0" /></disabledValue>
     </policy>
+
+    <!-- Clover-Style File Explorer Tabs, Bookmark Bar & Chrome Themes -->
+    <policy name="POL_ExplorerCloverTabs"
+            class="User"
+            displayName="$(string.POL_ExplorerCloverTabs)"
+            explainText="$(string.POL_ExplorerCloverTabs_Help)"
+            presentation="$(presentation.POL_ExplorerCloverTabs)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_ExplorerCloverTabs" valueName="ExplorerCloverTabs" required="true">
+          <item displayName="$(string.OPT_CloverTabs_Disabled)">
+            <value><decimal value="0" /></value>
+          </item>
+          <item displayName="$(string.OPT_CloverTabs_Enabled)">
+            <value><decimal value="1" /></value>
+          </item>
+          <item displayName="$(string.OPT_CloverTabs_AutoAttach)">
+            <value><decimal value="2" /></value>
+          </item>
+        </enum>
+      </elements>
+    </policy>
+
+    <policy name="POL_ExplorerBookmarkBar"
+            class="User"
+            displayName="$(string.POL_ExplorerBookmarkBar)"
+            explainText="$(string.POL_ExplorerBookmarkBar_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="ExplorerBookmarkBar">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+
+    <policy name="POL_ExplorerChromeTheme"
+            class="User"
+            displayName="$(string.POL_ExplorerChromeTheme)"
+            explainText="$(string.POL_ExplorerChromeTheme_Help)"
+            presentation="$(presentation.POL_ExplorerChromeTheme)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_ExplorerChromeTheme" valueName="ExplorerChromeTheme" required="true">
+          <item displayName="$(string.OPT_Theme_SystemChrome)"><value><decimal value="0" /></value></item>
+          <item displayName="$(string.OPT_Theme_ChromeDark)"><value><decimal value="1" /></value></item>
+          <item displayName="$(string.OPT_Theme_CloverGreen)"><value><decimal value="2" /></value></item>
+          <item displayName="$(string.OPT_Theme_OceanBlue)"><value><decimal value="3" /></value></item>
+          <item displayName="$(string.OPT_Theme_SunsetRose)"><value><decimal value="4" /></value></item>
+          <item displayName="$(string.OPT_Theme_Midnight)"><value><decimal value="5" /></value></item>
+          <item displayName="$(string.OPT_Theme_CustomCrx)"><value><decimal value="6" /></value></item>
+        </enum>
+        <text id="ELEM_ExplorerChromeThemePath" valueName="ExplorerChromeThemePath" required="false" />
+      </elements>
+    </policy>
   </policies>
 </policyDefinitions>

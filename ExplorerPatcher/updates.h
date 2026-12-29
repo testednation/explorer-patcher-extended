@@ -32,9 +32,9 @@ extern HMODULE hModule;
 #define UPDATES_BUFSIZ 10240
 #define UPDATES_DEFAULT_TIMEOUT 600
 
-#define UPDATES_RELEASE_INFO_URL          "https://github.com/testednation/ExplorerPatcher"
-#define UPDATES_RELEASE_INFO_URL_STABLE   "https://api.github.com/repos/testednation/ExplorerPatcher/releases/latest"
-#define UPDATES_RELEASE_INFO_URL_STAGING  "https://api.github.com/repos/testednation/ExplorerPatcher/releases?per_page=1"
+#define UPDATES_RELEASE_INFO_URL          "https://github.com/testednation/explorer-patcher-extended"
+#define UPDATES_RELEASE_INFO_URL_STABLE   "https://api.github.com/repos/testednation/explorer-patcher-extended/releases/latest"
+#define UPDATES_RELEASE_INFO_URL_STAGING  "https://api.github.com/repos/testednation/explorer-patcher-extended/releases?per_page=1"
 
 DWORD CheckForUpdatesThread(LPVOID params);
 

@@ -69,6 +69,25 @@
 
       <string id="POL_ServerRdpLowBandwidth">RDP low-bandwidth mode</string>
       <string id="POL_ServerRdpLowBandwidth_Help">Automatically disables taskbar acrylic/blur effects during Remote Desktop (RDP) sessions to reduce bandwidth and improve responsiveness.</string>
+
+      <string id="POL_ExplorerCloverTabs">Clover-style Chrome Tab Bar for File Explorer</string>
+      <string id="POL_ExplorerCloverTabs_Help">Adds a Clover-style Chrome tab bar to File Explorer with Ctrl+T, Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+K, tab pinning, mouse wheel switching, and optional automatic grouping of newly opened Explorer windows.</string>
+      <string id="OPT_CloverTabs_Disabled">Disabled (Default)</string>
+      <string id="OPT_CloverTabs_Enabled">Enabled (Chrome-style Tab Bar)</string>
+      <string id="OPT_CloverTabs_AutoAttach">Enabled + Auto-Attach New Explorer Windows as Tabs</string>
+
+      <string id="POL_ExplorerBookmarkBar">Clover-style Bookmark Bar for File Explorer</string>
+      <string id="POL_ExplorerBookmarkBar_Help">Displays a Chrome/Clover-style Bookmark Bar on File Explorer with drag-and-drop folder pinning, nested bookmark folders, Ctrl+D / Ctrl+Shift+B shortcuts, and Netscape HTML import/export.</string>
+
+      <string id="POL_ExplorerChromeTheme">Chrome Theme for File Explorer</string>
+      <string id="POL_ExplorerChromeTheme_Help">Applies a built-in Chrome theme preset or a custom Google Chrome Theme (.crx, .zip, or unpacked manifest.json folder) to the File Explorer tab bar, bookmark bar, and DWM window frame.</string>
+      <string id="OPT_Theme_SystemChrome">System / Classic Chrome (Default)</string>
+      <string id="OPT_Theme_ChromeDark">Chrome Dark Slate</string>
+      <string id="OPT_Theme_CloverGreen">Clover Classic Green</string>
+      <string id="OPT_Theme_OceanBlue">Ocean Blue</string>
+      <string id="OPT_Theme_SunsetRose">Sunset Rose</string>
+      <string id="OPT_Theme_Midnight">High Contrast Midnight</string>
+      <string id="OPT_Theme_CustomCrx">Custom Chrome Theme (.crx / .zip / folder)</string>
     </stringTable>
 
     <presentationTable>
@@ -89,6 +108,15 @@
       </presentation>
       <presentation id="POL_ServerStatusBadge">
         <dropdownList refId="ELEM_ServerStatusBadge" defaultItem="1">Server status badge visibility:</dropdownList>
+      </presentation>
+      <presentation id="POL_ExplorerCloverTabs">
+        <dropdownList refId="ELEM_ExplorerCloverTabs" defaultItem="0">File Explorer Chrome Tab Bar mode:</dropdownList>
+      </presentation>
+      <presentation id="POL_ExplorerChromeTheme">
+        <dropdownList refId="ELEM_ExplorerChromeTheme" defaultItem="0">Chrome Theme preset:</dropdownList>
+        <textBox refId="ELEM_ExplorerChromeThemePath">
+          <label>Custom Theme Path (.crx, .zip, or folder):</label>
+        </textBox>
       </presentation>
     </presentationTable>
   </resources>

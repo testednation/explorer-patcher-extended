@@ -1,10 +1,27 @@
-# Explorer Patcher Change log
+# Explorer Patcher Extended Change log
 
-This document includes the same release notes as in the [Releases](https://github.com/testednation/ExplorerPatcher/releases) section on GitHub.
+This document includes the same release notes as in the [Releases](https://github.com/testednation/explorer-patcher-extended/releases) section on GitHub.
 
 ## 26100.34034.72
 
 Updated for latest Windows Server builds: Windows Server 2025 (`26100.34034` / `KB5143580`), Windows Server 2028 / vNext (`29716.1001` / `29728.1002`), Windows Server 2022 (`20348.6019` / `KB5143584`), and Windows Server 2019 (`17763.9625` / `KB5143582`).
+
+##### 4
+
+* **Renamed Repository to Explorer Patcher Extended (`testednation/explorer-patcher-extended`):**
+  * Updated built-in update checks (`ExplorerPatcher/updates.h`), generated release notes (`ep_generate_release_description`), documentation, and Group Policy templates to point to `testednation/explorer-patcher-extended`.
+* **New Optional Clover-Style Chrome Tab Bar for File Explorer (100% Pure C/C++ — `ExplorerPatcher/ExplorerClover.cpp`):**
+  * Inspired by [Clover](http://cn.ejie.me/) (EJIE Technology), optionally adds a native Win32 + GDI+ Chrome-style multi-tab strip to Windows File Explorer (`ExplorerCloverTabs`: Disabled, Enabled, or Enabled + Auto-Attach New Explorer Windows as Tabs).
+  * Supports full Clover keyboard shortcuts (`Ctrl+T` new tab, `Ctrl+W` close tab, `Ctrl+Shift+T` reopen closed tab with 32-entry history stack, `Ctrl+Tab` / `Ctrl+Shift+Tab` switch tabs, `Ctrl+1`–`Ctrl+9` jump to tab, `Ctrl+K` duplicate tab, `Ctrl+D` bookmark current folder, `Ctrl+Shift+D` bookmark all tabs, `Ctrl+Shift+B` toggle bookmark bar).
+  * Supports tab pinning, drag-to-reorder, drag-to-detach into a separate window, mouse-wheel tab switching (`ExplorerCloverWheelSwitch`), middle-click close (`ExplorerCloverMiddleClickClose`), double-click close (`ExplorerCloverDoubleClickClose`), double-click empty tab strip for new tab, and safe double-click empty folder pane to navigate Up (`ExplorerCloverDoubleClickUp` via `IFolderView` selection check).
+* **New Optional Clover-Style Bookmark Bar for File Explorer (100% Pure C/C++ — `ExplorerPatcher/ExplorerBookmarksCore.h`, `ExplorerPatcher/ExplorerClover.cpp`):**
+  * Independently toggleable (`ExplorerBookmarkBar`) via **Properties → File Explorer** or `Ctrl+Shift+B` — works standalone or paired beneath the Chrome-style tab bar.
+  * Displays real Shell icons, nested bookmark folders with popup submenus, automatic `»` overflow menu, one-click `★` bookmark button, drag-and-drop pinning (`WM_DROPFILES`), in-place File Explorer navigation via `IShellWindows`/`IWebBrowser2`, middle-click / `Ctrl+Click` open in new tab, and optional launch arguments.
+  * Includes a pure Win32 **Bookmark Manager** (`ZZManageBookmarks`), UTF-8 JSON persistence (`%APPDATA%\ExplorerPatcher\bookmarks.json`), and full Clover/Chrome-compatible **Netscape HTML Import & Export**.
+* **New Optional Google Chrome Themes Engine (`.crx` / `.zip` / Unpacked Folder — 100% Pure C/C++ — `ExplorerPatcher/ChromeThemeCore.h`, `ExplorerPatcher/ChromeTheme.cpp`):**
+  * Zero-dependency pure C++20 CRX2/CRX3 + ZIP archive reader with built-in RFC 1951 Inflate decompressor, recursive-descent `manifest.json` theme parser (`colors`, `images`, and Chromium HSL `tints`), GDI+ image tiling (`theme_frame`, `theme_frame_inactive`, `theme_toolbar`, `theme_tab_background`), and optional DWM File Explorer titlebar/border accent tinting (`ExplorerChromeThemeDwm`).
+  * Ships with 6 built-in presets (*System / Classic Chrome*, *Chrome Dark Slate*, *Clover Classic Green*, *Ocean Blue*, *Sunset Rose*, *High Contrast Midnight*) plus live custom `.crx` / `.zip` / `manifest.json` browsing (`ZZBrowseChromeTheme`) from **Properties → File Explorer** or the bar context menu.
+* **Enterprise GPO Support:** Added Group Policy policies for `ExplorerCloverTabs`, `ExplorerBookmarkBar`, `ExplorerChromeTheme`, and `ExplorerChromeThemePath` in `gpo/ExplorerPatcher.admx` and `gpo/en-US/ExplorerPatcher.adml`.
 
 ##### 1
 

@@ -1,10 +1,27 @@
-# ExplorerPatcher (Windows Server & XP Address Bar Edition)
+# Explorer Patcher Extended
 
-This fork of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatcher) enhances the working environment on Windows 10, Windows 11, and **Windows Server** (2019, 2022, 2025, and 2028/vNext), adds a **Windows XP-style global Address Bar v2** with inline WebView2 quick browsing and bang shortcuts anywhere in Windows, includes **Windows Server administrator & enterprise GPO tools**, and automatically tracks changing Windows Server builds.
+![Explorer Patcher Extended — Clover-Style Chrome Tabs, Bookmark Bar & Chrome Themes](screenshots/explorer-patcher-extended.png)
+
+**Explorer Patcher Extended** ([`testednation/explorer-patcher-extended`](https://github.com/testednation/explorer-patcher-extended)) is a 100% native **C/C++** extended edition of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatcher) for Windows 10, Windows 11, and **Windows Server** (2019, 2022, 2025, and 2028/vNext). In addition to restoring classic taskbar & shell ergonomics, it adds optional **Clover-style File Explorer Chrome Tabs**, a **Bookmark Bar** with nested folders and HTML import/export, a native **Google Chrome Theme (`.crx` / `.zip` / unpacked) engine**, a **Windows XP-style global Address Bar v2**, and **Windows Server administrator & enterprise GPO tools**.
 
 ## Highlights
 
-### 1. Windows XP-Style Global Address Bar v2 (Browser Available Anywhere in Windows)
+### 1. Optional Clover-Style File Explorer Chrome Tabs, Bookmark Bar & Chrome Themes (Pure C/C++)
+Inspired by [Clover](http://cn.ejie.me/) (EJIE Technology) and implemented natively in zero-dependency Win32 + GDI+ C/C++ (`ExplorerPatcher/ExplorerClover.cpp`, `ExplorerPatcher/ChromeTheme.cpp`) — every feature is optional and live-configurable under **Properties → File Explorer**:
+- **Chrome-Style Tab Bar (`ExplorerCloverTabs`):**
+  - Choose **Disabled**, **Enabled (Chrome-style Tab Bar)**, or **Enabled + Auto-Attach New Explorer Windows as Tabs** (automatically groups newly opened Explorer windows into the active tab bar).
+  - Full Clover keyboard shortcuts: **`Ctrl+T`** (New Tab), **`Ctrl+W`** (Close Tab), **`Ctrl+Shift+T`** (Reopen Closed Tab, 32-entry history stack), **`Ctrl+Tab`** / **`Ctrl+Shift+Tab`** (Cycle Tabs), **`Ctrl+1`–`Ctrl+9`** (Jump to Tab), **`Ctrl+K`** (Duplicate Tab).
+  - Tab pinning, horizontal drag-to-reorder, vertical drag-to-detach into a new window, mouse-wheel tab switching (`ExplorerCloverWheelSwitch`), middle-click close (`ExplorerCloverMiddleClickClose`), double-click close (`ExplorerCloverDoubleClickClose`), double-click empty tab strip for New Tab, and safe double-click empty folder pane to navigate Up (`ExplorerCloverDoubleClickUp`).
+- **Lightning-Fast Bookmark Bar (`ExplorerBookmarkBar`):**
+  - Independently toggleable via **Properties → File Explorer** or **`Ctrl+Shift+B`** (works standalone or directly beneath the Chrome tab bar).
+  - Press **`Ctrl+D`** (or click **`★`**) to bookmark the current folder, **`Ctrl+Shift+D`** to bookmark all open tabs into a folder, or **drag & drop** any folder, drive, or file straight onto the Bookmark Bar.
+  - Displays live Windows Shell icons, nested bookmark folders with popup submenus, automatic `»` overflow menu, in-place Explorer navigation via `IShellWindows`/`IWebBrowser2`, middle-click/`Ctrl+Click` to open in a new tab, and optional launch arguments.
+  - Built-in native Win32 **Bookmark Manager** (`Properties → File Explorer → Manage / Import / Export Explorer Bookmarks`), UTF-8 JSON persistence (`%APPDATA%\ExplorerPatcher\bookmarks.json`), and Clover/Chrome-compatible **Netscape HTML Import & Export**.
+- **Google Chrome Themes Engine (`ExplorerChromeTheme` / `ExplorerChromeThemePath`):**
+  - Pure C++20 **CRX2 / CRX3 / ZIP** reader with built-in RFC 1951 Inflate decompressor, `manifest.json` parser (`colors`, `images`, and Chromium HSL `tints`), GDI+ background image tiling (`theme_frame`, `theme_frame_inactive`, `theme_toolbar`, `theme_tab_background`), and optional DWM Explorer titlebar/border accent tinting (`ExplorerChromeThemeDwm`).
+  - Includes 6 built-in presets (*System / Classic Chrome*, *Chrome Dark Slate*, *Clover Classic Green*, *Ocean Blue*, *Sunset Rose*, *High Contrast Midnight*) plus live custom **`.crx` / `.zip` / unpacked `manifest.json`** loading directly from **Properties → File Explorer** or the tab/bookmark bar context menu.
+
+### 2. Windows XP-Style Global Address Bar v2 (Browser Available Anywhere in Windows)
 - Restores the classic Windows XP **Address** toolbar (`Address` label, grip handle, autocomplete dropdown history, and green-arrow **Go** button) right on the taskbar or floating anywhere on screen.
 - Works on both the **Windows 10 (ExplorerPatcher)** taskbar and the **Windows 11** taskbar, with optional **multi-monitor mirroring** (`XPAddressBarMultiMonitor`), **live left-edge width resizing**, and optional **native COM `IDeskBand` registration** (`XPAddressBarDeskBand`).
 - Press **`Win+Alt+A`** (automatic fallback: `Ctrl+Alt+A`) from any window anywhere in Windows to immediately focus or summon the Address Bar.
@@ -19,7 +36,7 @@ This fork of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatche
   - Press **`Ctrl+Shift+Enter`** to run any command or path elevated (**Run as Administrator** / `runas`).
 - Built-in Windows Shell **`SHAutoComplete`**, persistent MRU history (`HKCU\Software\ExplorerPatcher\XPAddressBarHistory`), automatic Dark/Light theme matching, and a right-click context menu.
 
-### 2. Windows Server Admin Tools, Insider 2028 & Enterprise Deployment
+### 3. Windows Server Admin Tools, Insider 2028 & Enterprise Deployment
 - **Latest Windows Server & Server Insider 2028 Support:**
   - Full support for **Windows Server 2028 Insider Preview / vNext LTSC** (`29531`–`29716+` across Standard, Datacenter, and Datacenter: Azure Edition), **Windows Server 2025** (`26100.34034`), **Windows Server 2022** (`20348.6019`), and **Windows Server 2019** (`17763.9625`).
   - Pure-NTDLL Windows Server & Insider edition detection, **Server Core / Dynamic Desktop** guard in setup (`/force` and `/extract` supported), and **optional WOW64 Feature-on-Demand** safety (automatically skips 32-bit `ExplorerPatcher.IA-32.dll` / `WOW6432Node` registration on Server 2028 hosts without WOW64).
@@ -28,33 +45,31 @@ This fork of [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatche
   - Click the badge or press **`Win+Alt+S`** to launch Server Manager, Services, Event Viewer, Task Manager, Computer Management, Hyper-V Manager, Admin Terminal, **PowerShell 7 inbox (`pwsh.exe`)**, **WSLc Linux Containers**, **Entra ID / Work or School**, and your recent Remote Desktop (`mstsc`) hosts.
 - **RDP Low-Bandwidth Mode (`ServerRdpLowBandwidth`):** Automatically detects Remote Desktop sessions (`SM_REMOTESESSION`) and disables taskbar blur/acrylic effects to save bandwidth and improve responsiveness.
 - **Group Policy (ADMX/ADML) & Unattended Profile Deployment:**
-  - Ready-to-deploy GPO templates in [`gpo/ExplorerPatcher.admx`](gpo/ExplorerPatcher.admx) and [`gpo/en-US/ExplorerPatcher.adml`](gpo/en-US/ExplorerPatcher.adml) plus profiles [`gpo/profiles/windows-server-default.reg`](gpo/profiles/windows-server-default.reg) and [`gpo/profiles/windows-server-2028-insider.reg`](gpo/profiles/windows-server-2028-insider.reg) (packaged as `ep_gpo_templates_<ver>.zip`).
+  - Ready-to-deploy GPO templates in [`gpo/ExplorerPatcher.admx`](gpo/ExplorerPatcher.admx) and [`gpo/en-US/ExplorerPatcher.adml`](gpo/en-US/ExplorerPatcher.adml) (covering Taskbar, XP Address Bar, Clover Tabs, Bookmark Bar, Chrome Themes, and Server Tools) plus profiles [`gpo/profiles/windows-server-default.reg`](gpo/profiles/windows-server-default.reg) and [`gpo/profiles/windows-server-2028-insider.reg`](gpo/profiles/windows-server-2028-insider.reg) (packaged as `ep_gpo_templates_<ver>.zip`).
   - Deploy silently with a preconfigured profile: `ep_64_<ver>.exe /profile windows-server-2028-insider.reg`.
 
-### 3. Changing-Build Safety & Automation
+### 4. Changing-Build Safety & Automation
 - **Automated Build Tracker:** Live tracking of Windows Server LTSC releases, Hotpatch builds, official **Microsoft Tech Community Windows Server 2028 Insider Preview** flights, Flight Hub `29xxx` previews, GitHub runner images, and upstream `valinet/ExplorerPatcher` / `ep_taskbar` updates in [`WINDOWS_SERVER_BUILDS.md`](WINDOWS_SERVER_BUILDS.md) and [`windows-server-builds.json`](windows-server-builds.json) (updated daily via [`.github/workflows/track-windows-server-builds.yml`](.github/workflows/track-windows-server-builds.yml)).
 - **Build Guard:** Verifies the running Windows Server / Server 2028 Insider / client OS build against verified build ceilings (`ExplorerPatcher/BuildGuard.h`) and shows live compatibility status in Properties → About and startup logs.
 - **One-Click Diagnostics Bundle:** Open **Properties → Settings and Uninstall → Export diagnostics bundle to Desktop** (or run `rundll32.exe ExplorerPatcher.amd64.dll,ZZExportDiagnostics`) to export a `.zip` (using PowerShell 7 `pwsh.exe` or PowerShell 5.1) with OS/build info, Server edition, BuildLabEx, WOW64/PowerShell 7 status, Build Guard status, registry settings, and module versions.
 - **Automated Upstream Sync:** Daily workflow [`.github/workflows/upstream-sync.yml`](.github/workflows/upstream-sync.yml) checks `valinet/ExplorerPatcher` and opens a draft PR (or conflict report) whenever new upstream commits land.
 
-### 4. Classic XP / Win7 Shell Additions
+### 5. Classic XP / Win7 Shell Additions
 - **Classic XP Quick Launch Setup:** One-click **Setup Classic XP Quick Launch toolbar folder** in **Properties → Taskbar** creates `%APPDATA%\Microsoft\Internet Explorer\Quick Launch` populated with `Show Desktop.scf` and default shortcuts.
 - **Classic XP File Explorer `Backspace` → Up (`XPBackspaceGoesUp`):** Enabled in **Properties → File Explorer**, pressing `Backspace` while browsing a folder navigates up one parent directory (`Alt+Up`) instead of Back.
 
 ## How to Install
 
-1. Download the latest versioned release binaries from the [Releases page](https://github.com/testednation/ExplorerPatcher/releases/latest):
+1. Download the latest versioned release binaries from the [Releases page](https://github.com/testednation/explorer-patcher-extended/releases/latest):
    * **Installers:** `ep_64_<version>.exe` (64-bit x64) or `ep_arm64_<version>.exe` (64-bit ARM64).
    * **Portable Binaries:** `ep_64_<version>.zip` (x64 + IA-32 DLLs/EXEs), `ep_arm64_<version>.zip` (ARM64 + IA-32 DLLs/EXEs), and `ep_32_<version>.zip` (standalone 32-bit `ExplorerPatcher.IA-32.dll` WOW64 companion binary).
    * **Enterprise GPO Templates & Profiles:** `ep_gpo_templates_<version>.zip` (`ExplorerPatcher.admx`, `en-US/ExplorerPatcher.adml`, `profiles/windows-server-default.reg`, `profiles/windows-server-2028-insider.reg`).
    * **Symbols & Checksums:** `ep_symbols_<version>.zip` and `SHA256SUMS.txt`.
-2. Run `ep_64_<version>.exe` (or `ep_64_<version>.exe /profile path\to\profile.reg` for enterprise deployment). It will prompt for elevation, briefly restart `explorer.exe`, and install ExplorerPatcher.
+2. Run `ep_64_<version>.exe` (or `ep_64_<version>.exe /profile path\to\profile.reg` for enterprise deployment). It will prompt for elevation, briefly restart `explorer.exe`, and install Explorer Patcher Extended.
 3. Right-click the taskbar and choose **Properties**:
+   * **File Explorer**: Enable optional **Clover-Style Chrome Tab Bar**, **Bookmark Bar**, **Chrome Theme** (built-in presets or custom `.crx`/`.zip`/folder), **Bookmark Manager / HTML Import-Export**, **DWM Chrome Theme titlebar tinting**, mouse gestures, and **Classic XP Backspace key navigates Up**.
    * **Taskbar**: Configure Taskbar style, **XP Address Bar** (mode, target browser / WebView2 drawer, search engine, Always on Top, multi-monitor mirroring, COM DeskBand), **Windows Server status badge**, **RDP low-bandwidth mode**, and **Classic XP Quick Launch setup**.
-   * **File Explorer**: Toggle **Classic XP Backspace key navigates Up one folder level** alongside File Explorer styling options.
    * **Settings and Uninstall / About**: Export a Diagnostics Bundle to Desktop and view live **Build Guard** status.
-
-> **Tip:** Right-click the XP Address Bar at any time to switch modes, pick a browser (including the inline WebView2 drawer), change search engines, or clear history. Drag its left edge to resize its docked width.
 
 **Note:** Some features may be unavailable on some Windows versions.
 
@@ -66,7 +81,7 @@ Releases follow ExplorerPatcher's 4-part version format aligned to the latest tr
 <OSMajorBuild>.<UBR>.<EPMajor>.<EPMinor>
 ```
 
-For example, **`26100.34034.72.3`** targets Windows Server 2025 build `26100.34034` (`KB5143580`) and Windows Server 2028 Insider Preview (`29716+`), ExplorerPatcher fork release series `72.3`.
+For example, **`26100.34034.72.4`** targets Windows Server 2025 build `26100.34034` (`KB5143580`) and Windows Server 2028 Insider Preview (`29716+`), Explorer Patcher Extended release `72.4`.
 
 ## Uninstalling
 
@@ -78,11 +93,12 @@ For example, **`26100.34034.72.3`** targets Windows Server 2025 build `26100.340
 ## Updating
 
 * **Built-in updater:** Go to **Properties → Updates** to check for and install releases directly from this repository (automatically resolves versioned `ep_64_<version>.exe` / `ep_arm64_<version>.exe` releases via the GitHub Releases API).
-* **Manual update:** Download the latest `ep_64_<version>.exe` (x64) or `ep_arm64_<version>.exe` (ARM64) from the [Latest Release](https://github.com/testednation/ExplorerPatcher/releases/latest) and run it.
+* **Manual update:** Download the latest `ep_64_<version>.exe` (x64) or `ep_arm64_<version>.exe` (ARM64) from the [Latest Release](https://github.com/testednation/explorer-patcher-extended/releases/latest) and run it.
 
 ## Credits & Upstream
 
 Based on [valinet/ExplorerPatcher](https://github.com/valinet/ExplorerPatcher) by Valentin-Gabriel Radu and Amrsatrio, licensed under GPLv2.
+File Explorer tab bar, bookmark bar, and Chrome theme concepts inspired by [Clover](http://cn.ejie.me/) (EJIE Technology), cleanly re-implemented from scratch in native C/C++.
 For general ExplorerPatcher documentation and upstream sponsorship:
 * [Upstream Wiki](https://github.com/valinet/ExplorerPatcher/wiki)
 * [Sponsor Upstream Development](https://github.com/valinet/ExplorerPatcher?sponsor)

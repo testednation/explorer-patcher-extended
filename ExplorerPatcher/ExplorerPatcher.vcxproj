@@ -273,6 +273,12 @@
     <ClCompile Include="ServerTools.cpp">
       <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="ChromeTheme.cpp">
+      <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="ExplorerClover.cpp">
+      <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\libs\sws\SimpleWindowSwitcher\sws_def.h" />
@@ -290,8 +296,12 @@
     <ClInclude Include="..\version.h" />
     <ClInclude Include="ArchiveMenu.h" />
     <ClInclude Include="BuildGuard.h" />
+    <ClInclude Include="ChromeTheme.h" />
+    <ClInclude Include="ChromeThemeCore.h" />
     <ClInclude Include="def.h" />
     <ClInclude Include="dxgi_imp.h" />
+    <ClInclude Include="ExplorerBookmarksCore.h" />
+    <ClInclude Include="ExplorerClover.h" />
     <ClInclude Include="fmemopen.h" />
     <ClInclude Include="getline.h" />
     <ClInclude Include="HideExplorerSearchBar.h" />

@@ -220,6 +220,38 @@ Windows Registry Editor Version 5.00
 [HKEY_CURRENT_USER\Software\ExplorerPatcher]
 ;b Classic XP Backspace key navigates Up one folder level
 "XPBackspaceGoesUp"=dword:00000001
+;q
+;t Clover-Style Chrome Tabs, Bookmark Bar & Chrome Themes
+;c 3 Chrome-style Tab Bar on File Explorer (Ctrl+T / Ctrl+W / Ctrl+Tab)
+;x 0 Disabled (Default)
+;x 1 Enabled (Chrome-style Tab Bar)
+;x 2 Enabled + Auto-Attach New Explorer Windows as Tabs
+"ExplorerCloverTabs"=dword:00000000
+;b Show Clover-style Bookmark Bar on File Explorer (Ctrl+D / Ctrl+Shift+B)
+"ExplorerBookmarkBar"=dword:00000000
+;c 7 Chrome Theme for Explorer Tabs, Bookmark Bar & Frame
+;x 0 System / Classic Chrome (Default)
+;x 1 Chrome Dark Slate
+;x 2 Clover Classic Green
+;x 3 Ocean Blue
+;x 4 Sunset Rose
+;x 5 High Contrast Midnight
+;x 6 Custom Chrome Theme (.crx / .zip / unpacked folder)
+"ExplorerChromeTheme"=dword:00000000
+;u Browse & Apply Custom Chrome Theme (.crx / .zip / manifest.json)...
+;browse_chrome_theme
+;u Manage / Import / Export Explorer Bookmarks (HTML)...
+;manage_bookmarks
+;b Apply Chrome Theme accent to File Explorer titlebar & border (DWM)
+"ExplorerChromeThemeDwm"=dword:00000001
+;b Switch tabs using mouse wheel over tab bar
+"ExplorerCloverWheelSwitch"=dword:00000001
+;b Middle-click tab to close (middle-click bookmark opens in new tab)
+"ExplorerCloverMiddleClickClose"=dword:00000001
+;b Double-click tab to close (double-click empty tab bar opens new tab)
+"ExplorerCloverDoubleClickClose"=dword:00000001
+;b Double-click empty folder space in File Explorer to go Up one level
+"ExplorerCloverDoubleClickUp"=dword:00000001
 
 
 ;T %R:1301%
