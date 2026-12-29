@@ -183,6 +183,12 @@
     <ClInclude Include="StExBarIntegration.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="MftSearchCore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MftSearch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="ExplorerPatcher.rc">
@@ -227,6 +233,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="StExBarIntegration.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MftSearch.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="fmemopen.c">

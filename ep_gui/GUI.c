@@ -2235,14 +2235,18 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                             }
                             else if (!strncmp(line + 1, "diagnostics", 11) || !strncmp(line + 1, "quicklaunch", 11) ||
                                      !strncmp(line + 1, "browse_chrome_theme", 19) || !strncmp(line + 1, "manage_bookmarks", 16) ||
-                                     !strncmp(line + 1, "install_stexbar", 15) || !strncmp(line + 1, "enable_stexbar", 14))
+                                     !strncmp(line + 1, "install_stexbar", 15) || !strncmp(line + 1, "enable_stexbar", 14) ||
+                                     !strncmp(line + 1, "open_mft_search", 15) || !strncmp(line + 1, "build_mft_cache", 15))
                             {
                                 const wchar_t* entryPoint = L"ZZSetupQuickLaunch";
+                                BOOL bElevate = FALSE;
                                 if (!strncmp(line + 1, "diagnostics", 11)) entryPoint = L"ZZExportDiagnostics";
                                 else if (!strncmp(line + 1, "browse_chrome_theme", 19)) entryPoint = L"ZZBrowseChromeTheme";
                                 else if (!strncmp(line + 1, "manage_bookmarks", 16)) entryPoint = L"ZZManageBookmarks";
                                 else if (!strncmp(line + 1, "install_stexbar", 15)) entryPoint = L"ZZInstallStExBar";
                                 else if (!strncmp(line + 1, "enable_stexbar", 14)) entryPoint = L"ZZEnableStExBar";
+                                else if (!strncmp(line + 1, "open_mft_search", 15)) entryPoint = L"ZZOpenMftSearch";
+                                else if (!strncmp(line + 1, "build_mft_cache", 15)) { entryPoint = L"ZZMftBuildCache"; bElevate = TRUE; }
 
                                 wchar_t dllPath[MAX_PATH];
                                 ZeroMemory(dllPath, sizeof(dllPath));
@@ -2258,6 +2262,7 @@ static BOOL GUI_Build(HDC hDC, HWND hwnd, POINT pt)
                                 ZeroMemory(&sei, sizeof(sei));
                                 sei.cbSize = sizeof(sei);
                                 sei.hwnd = hwnd;
+                                sei.lpVerb = bElevate ? L"runas" : L"open";
                                 sei.lpFile = L"rundll32.exe";
                                 sei.lpParameters = runArgs;
                                 sei.nShow = SW_SHOWNORMAL;

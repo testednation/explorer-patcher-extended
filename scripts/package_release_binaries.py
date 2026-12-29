@@ -113,7 +113,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Package ExplorerPatcher release assets.")
     parser.add_argument("--release-dir", type=Path, default=Path("build/Release"))
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
-    parser.add_argument("--tag", required=True, help="Release tag name (e.g. 26100.34034.72.5)")
+    parser.add_argument("--tag", required=True, help="Release tag name (e.g. 26100.34034.72.6)")
     args = parser.parse_args()
 
     release_dir: Path = args.release_dir

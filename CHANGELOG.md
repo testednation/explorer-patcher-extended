@@ -6,6 +6,17 @@ This document includes the same release notes as in the [Releases](https://githu
 
 Updated for latest Windows Server builds: Windows Server 2025 (`26100.34034` / `KB5143580`), Windows Server 2028 / vNext (`29716.1001` / `29728.1002`), Windows Server 2022 (`20348.6019` / `KB5143584`), and Windows Server 2019 (`17763.9625` / `KB5143582`).
 
+##### 6
+
+* **New Optional Local NTFS MFT Windows Search Replacement (Voidtools Everything / UltraSearch Style — 100% Pure C/C++ — `ExplorerPatcher/MftSearchCore.h`, `ExplorerPatcher/MftSearch.cpp`):**
+  * **Real NTFS Master File Table (MFT) Enumeration & Live USN Journal Watcher:** Reads NTFS volumes directly via kernel IOCTLs (`FSCTL_QUERY_USN_JOURNAL`, `FSCTL_ENUM_USN_DATA` walking `USN_RECORD_V2`, and live `FSCTL_READ_USN_JOURNAL` incremental updates for real-time create/rename/delete tracking), with automatic fast Win32 `FindFirstFileExW(FIND_FIRST_EX_LARGE_FETCH)` fallback when running non-elevated plus one-click elevated **Raw NTFS MFT Snapshot Cache** (`ZZMftBuildCache` -> `%LOCALAPPDATA%\ExplorerPatcher\mft_cache.bin`).
+  * **Two-Tier Windows Search Replacement (`ExplorerMftSearchMode`):**
+    * `1` — **Replace File Explorer Search** (`Ctrl+F` / `Ctrl+E` / `F3` inside File Explorer opens instant MFT Search pre-scoped to the current folder, with 1-click toggle to All Drives).
+    * `2` — **Replace File Explorer & Global Windows Search** (also replaces `Win+S` / `Win+Q` system-wide and registers global **`Win+Alt+F`** hotkey).
+  * **Full Everything / UltraSearch Query Syntax & Virtual ListView UI:** Instant search-as-you-type over an Owner-Data Virtual ListView (`LVS_OWNERDATA`) supporting multi-term AND, `|` OR, `!` exclusion, `"quoted phrases"`, `*`/`?` wildcards, `regex:<pattern>`, `ext:cpp;h;png`, `folder:`, `file:`, `path:<substr>`, `size:>10mb`, and `case:`, with quick filter pills (`All`, `Files`, `Folders`, `Docs`, `Images`, `Code`, `Scope: Folder / All Drives`), lazy size/timestamp metadata resolution, and keyboard/context-menu actions (`Enter` Open, `Ctrl+Enter` Open Containing Folder, `Ctrl+Shift+Enter` Run as Admin, `Ctrl+C` Copy Path, `Alt+Enter` Properties, `Del` Recycle Bin).
+  * **XP Address Bar Integration:** Type `!mft <query>`, `!f <query>`, or `!find <query>` directly in the taskbar XP Address Bar to launch instant MFT search.
+  * **Enterprise GPO Support:** Added `POL_ExplorerMftSearchMode` to `gpo/ExplorerPatcher.admx` and `gpo/en-US/ExplorerPatcher.adml`.
+
 ##### 5
 
 * **New Optional Inline StExBar Command & Filter Bar + One-Click Official StExBar Downloader/Enabler (100% Pure C/C++ — `ExplorerPatcher/StExBarCore.h`, `ExplorerPatcher/StExBarIntegration.cpp`):**

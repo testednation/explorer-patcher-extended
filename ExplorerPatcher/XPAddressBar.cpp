@@ -1,5 +1,6 @@
 #include "XPAddressBar.h"
 #include "ServerTools.h"
+#include "MftSearch.h"
 
 #include <CommCtrl.h>
 #include <ShellAPI.h>
@@ -664,6 +665,11 @@ namespace
             size_t sp = work.find(L' ');
             std::wstring bang = ToLowerCopy((sp == std::wstring::npos) ? work : work.substr(0, sp));
             std::wstring arg = (sp == std::wstring::npos) ? L"" : TrimWhitespace(work.substr(sp + 1));
+            if (bang == L"!mft" || bang == L"!f" || bang == L"!find")
+            {
+                MftSearch_Open(L"", arg.c_str());
+                return;
+            }
             std::wstring bangUrl, cmdFile, cmdArgs;
             bool isCmd = false;
             if (TryResolveCustomBang(bang, arg, bangUrl, isCmd, cmdFile, cmdArgs))

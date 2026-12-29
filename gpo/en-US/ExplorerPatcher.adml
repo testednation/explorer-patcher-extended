@@ -91,6 +91,12 @@
 
       <string id="POL_ExplorerStExBar">Inline StExBar Command &amp; Filter Bar for File Explorer</string>
       <string id="POL_ExplorerStExBar_Help">Enables Explorer Patcher Extended's inline StExBar toolbar (Show system files, Show extensions, Console Ctrl+M, PowerShell, Copy Names, Copy Paths Ctrl+Shift+C, New Folder, Regex Batch Rename, Move to Subfolder, and inline command/filter box).</string>
+
+      <string id="POL_ExplorerMftSearchMode">Local NTFS MFT Windows Search replacement</string>
+      <string id="POL_ExplorerMftSearchMode_Help">Replaces File Explorer Search (Ctrl+F / Ctrl+E / F3) and optionally global Windows Search (Win+S / Win+Q / Win+Alt+F) with Explorer Patcher Extended's instant local NTFS MFT search engine (Voidtools Everything / UltraSearch style).</string>
+      <string id="OPT_MftSearch_Disabled">Disabled — Use Stock Windows Search (Default)</string>
+      <string id="OPT_MftSearch_ExplorerOnly">Replace File Explorer Search (Ctrl+F / Ctrl+E / F3)</string>
+      <string id="OPT_MftSearch_Global">Replace File Explorer &amp; Global Windows Search (Win+S / Win+Q / Win+Alt+F)</string>
     </stringTable>
 
     <presentationTable>
@@ -120,6 +126,9 @@
         <textBox refId="ELEM_ExplorerChromeThemePath">
           <label>Custom Theme Path (.crx, .zip, or folder):</label>
         </textBox>
+      </presentation>
+      <presentation id="POL_ExplorerMftSearchMode">
+        <dropdownList refId="ELEM_ExplorerMftSearchMode" defaultItem="0">NTFS MFT Search replacement mode:</dropdownList>
       </presentation>
     </presentationTable>
   </resources>

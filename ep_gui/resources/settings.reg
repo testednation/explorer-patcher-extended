@@ -336,6 +336,19 @@ Windows Registry Editor Version 5.00
 ;enable_stexbar
 ;y StExBar Official Website & Documentation 🡕
 ;https://tools.stefankueng.com/StExBar.html
+;q
+;t Local NTFS MFT Search Replacement (Voidtools Everything / UltraSearch Style)
+;c 3 Replace Windows Search with Instant Local NTFS MFT Search
+;x 0 Disabled — Use Stock Windows Search (Default)
+;x 1 Replace File Explorer Search (Ctrl+F / Ctrl+E / F3 in Explorer)
+;x 2 Replace File Explorer & Global Windows Search (Win+S / Win+Q / Win+Alt+F)
+"ExplorerMftSearchMode"=dword:00000000
+;b Enable global Win+Alt+F hotkey for Instant NTFS MFT Search
+"ExplorerMftSearchHotkey"=dword:00000001
+;u Open Instant Local NTFS MFT Search Now...
+;open_mft_search
+;u Rebuild Raw NTFS MFT Cache Across All Drives (Administrator)...
+;build_mft_cache
 
 
 

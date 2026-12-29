@@ -1,6 +1,7 @@
 #include "../ExplorerPatcher/ChromeThemeCore.h"
 #include "../ExplorerPatcher/ExplorerBookmarksCore.h"
 #include "../ExplorerPatcher/StExBarCore.h"
+#include "../ExplorerPatcher/MftSearchCore.h"
 
 #include <cassert>
 #include <cstdio>
@@ -194,12 +195,72 @@ static void TestStExBarCore()
     std::cout << "[PASS] StExBar release resolver, Regex batch rename, & filter matcher\n";
 }
 
+static void TestMftSearchCore()
+{
+    using namespace ep_mft_search;
+
+    MftIndex idx;
+    // Build a realistic NTFS FRN hierarchy on C: (volIdx = 2)
+    idx.AddOrUpdate(2, 5,   5,   L"",            kAttrDirectory);
+    idx.AddOrUpdate(2, 10,  5,   L"Dev",         kAttrDirectory);
+    idx.AddOrUpdate(2, 11,  10,  L"Explorer",    kAttrDirectory);
+    idx.AddOrUpdate(2, 12,  11,  L"MftSearch.cpp", 0x20, 48 * 1024, 133000000000000000ULL, true);
+    idx.AddOrUpdate(2, 13,  11,  L"MftSearch.h",   0x20, 2 * 1024,  133000000000000000ULL, true);
+    idx.AddOrUpdate(2, 14,  11,  L"test_temp.tmp", 0x20, 128,       133000000000000000ULL, true);
+    idx.AddOrUpdate(2, 15,  5,   L"Windows",     kAttrDirectory);
+    idx.AddOrUpdate(2, 16,  15,  L"explorer.exe", 0x20, 15 * 1024 * 1024, 133000000000000000ULL, true);
+    idx.AddOrUpdate(2, 17,  5,   L"$MFT",        0x06, 0, 0, true); // NTFS metafile should be skipped
+
+    assert(idx.ResolveFullPath(idx.AddOrUpdate(2, 12, 11, L"MftSearch.cpp", 0x20, 48 * 1024, 133000000000000000ULL, true)) == L"C:\\Dev\\Explorer\\MftSearch.cpp");
+
+    std::vector<SearchHit> hits;
+
+    // 1. Extension list + exclusion
+    idx.Search(ParseSearchQuery(L"ext:cpp;h !temp"), hits, 100);
+    assert(hits.size() == 2);
+
+    // 2. Folder-only query
+    idx.Search(ParseSearchQuery(L"folder: explorer"), hits, 100);
+    assert(hits.size() == 1 && idx.GetName(hits[0].recordIndex) == L"Explorer");
+
+    // 3. Size filter (>10MB)
+    idx.Search(ParseSearchQuery(L"size:>10mb"), hits, 100);
+    assert(hits.size() == 1 && idx.GetName(hits[0].recordIndex) == L"explorer.exe");
+
+    // 4. OR clause + regex
+    idx.Search(ParseSearchQuery(L"regex:^Mft.*\\.h$ | explorer.exe"), hits, 100);
+    assert(hits.size() == 2);
+
+    // 5. Scoped folder search (C:\Dev\Explorer)
+    idx.Search(ParseSearchQuery(L"mft", L"C:\\Dev\\Explorer"), hits, 100);
+    assert(hits.size() == 2);
+    idx.Search(ParseSearchQuery(L"explorer.exe", L"C:\\Dev\\Explorer"), hits, 100);
+    assert(hits.empty());
+
+    // 6. Live USN delete removes item from search results
+    idx.MarkDeleted(2, 14);
+    idx.Search(ParseSearchQuery(L"test_temp"), hits, 100);
+    assert(hits.empty());
+
+    // 7. Binary MFT cache serialize/deserialize round-trip
+    std::vector<uint8_t> bin;
+    assert(idx.SerializeBinary(bin));
+    MftIndex restored;
+    assert(restored.DeserializeBinary(bin.data(), bin.size()));
+    assert(restored.AliveCount() == idx.AliveCount());
+    restored.Search(ParseSearchQuery(L"MftSearch.cpp"), hits, 100);
+    assert(hits.size() == 1 && restored.ResolveFullPath(hits[0].recordIndex) == L"C:\\Dev\\Explorer\\MftSearch.cpp");
+
+    std::cout << "[PASS] Local NTFS MFT index, Everything/UltraSearch query parser, & binary cache round-trip\n";
+}
+
 int main(int argc, char** argv)
 {
     TestBuiltinPresetsAndTints();
     TestManifestJsonParser();
     TestBookmarksJsonAndHtmlRoundTrip();
     TestStExBarCore();
+    TestMftSearchCore();
     if (argc == 4)
     {
         TestCrxAndZipExtraction(argv[1], argv[2], argv[3]);

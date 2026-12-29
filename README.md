@@ -35,7 +35,20 @@ Direct integration with Stefan Küng's [StExBar](https://tools.stefankueng.com/S
   - **New Folder**, **Regex Batch Rename** (live `std::wregex` preview modal with `$1`/`$2` capture groups), and **Move to subfolder**.
   - **Inline Command / Filter Box:** Type any command (`git status`, `dir`, `code .`) and press `Enter` to execute in the current directory (hold Left Win or `Ctrl+Shift+Enter` for elevated), or type `/query` (e.g. `/*.cpp` or `/png`) to live-filter and select matching items in File Explorer!
 
-### 3. Windows XP-Style Global Address Bar v2 (Browser Available Anywhere in Windows)
+### 3. Optional Local NTFS MFT Windows Search Replacement (Voidtools Everything / UltraSearch Style — Pure C/C++)
+Replaces slow Windows Search Indexer / Bing web search in File Explorer and/or system-wide with an instant, zero-dependency pure **C/C++** local NTFS Master File Table search engine (`ExplorerPatcher/MftSearchCore.h`, `ExplorerPatcher/MftSearch.cpp`):
+
+![Explorer Patcher Extended — Local NTFS MFT Search Replacement](screenshots/mft-search.png)
+
+- **Real NTFS MFT & Live USN Journal Indexing:** Streams all fixed NTFS volumes directly from the kernel via `FSCTL_QUERY_USN_JOURNAL` and `FSCTL_ENUM_USN_DATA` (with live `FSCTL_READ_USN_JOURNAL` incremental tracking for new/renamed/deleted files), automatic fast `FindFirstFileExW(FIND_FIRST_EX_LARGE_FETCH)` fallback when non-elevated, and one-click elevated **Raw NTFS MFT Snapshot Cache** (`Rebuild Raw NTFS MFT Cache (Administrator)...` -> `%LOCALAPPDATA%\ExplorerPatcher\mft_cache.bin`).
+- **Flexible Replacement Modes (`ExplorerMftSearchMode` in Properties → File Explorer):**
+  - **Replace File Explorer Search:** Intercepts **`Ctrl+F`**, **`Ctrl+E`**, and **`F3`** inside File Explorer, opening instant MFT Search pre-scoped to the current folder (1-click switch to **All Drives**).
+  - **Replace File Explorer & Global Windows Search:** Also replaces **`Win+S`** / **`Win+Q`** system-wide and registers global **`Win+Alt+F`** anywhere in Windows (plus `!mft <query>` / `!f <query>` in the XP Address Bar).
+- **Voidtools Everything / UltraSearch Query Syntax & Virtual ListView UI:**
+  - Supports multi-term AND, `|` OR, `!` NOT exclusion, `"exact phrases"`, `*`/`?` wildcards, `regex:<pattern>`, `ext:cpp;h;png`, `folder:`, `file:`, `path:<substr>`, `size:>10mb` / `size:<500kb`, and `case:`.
+  - Owner-Data Virtual ListView (`LVS_OWNERDATA`) with instant search-as-you-type, quick filter buttons (`All`, `Files`, `Folders`, `Docs`, `Images`, `Code`, `Scope`), and keyboard shortcuts (`Enter` Open, `Ctrl+Enter` Open Containing Folder, `Ctrl+Shift+Enter` Run as Admin, `Ctrl+C` Copy Path, `Alt+Enter` Properties, `Del` Recycle Bin).
+
+### 4. Windows XP-Style Global Address Bar v2 (Browser Available Anywhere in Windows)
 - Restores the classic Windows XP **Address** toolbar (`Address` label, grip handle, autocomplete dropdown history, and green-arrow **Go** button) right on the taskbar or floating anywhere on screen.
 - Works on both the **Windows 10 (ExplorerPatcher)** taskbar and the **Windows 11** taskbar, with optional **multi-monitor mirroring** (`XPAddressBarMultiMonitor`), **live left-edge width resizing**, and optional **native COM `IDeskBand` registration** (`XPAddressBarDeskBand`).
 - Press **`Win+Alt+A`** (automatic fallback: `Ctrl+Alt+A`) from any window anywhere in Windows to immediately focus or summon the Address Bar.
@@ -50,7 +63,7 @@ Direct integration with Stefan Küng's [StExBar](https://tools.stefankueng.com/S
   - Press **`Ctrl+Shift+Enter`** to run any command or path elevated (**Run as Administrator** / `runas`).
 - Built-in Windows Shell **`SHAutoComplete`**, persistent MRU history (`HKCU\Software\ExplorerPatcher\XPAddressBarHistory`), automatic Dark/Light theme matching, and a right-click context menu.
 
-### 4. Windows Server Admin Tools, Insider 2028 & Enterprise Deployment
+### 5. Windows Server Admin Tools, Insider 2028 & Enterprise Deployment
 - **Latest Windows Server & Server Insider 2028 Support:**
   - Full support for **Windows Server 2028 Insider Preview / vNext LTSC** (`29531`–`29716+` across Standard, Datacenter, and Datacenter: Azure Edition), **Windows Server 2025** (`26100.34034`), **Windows Server 2022** (`20348.6019`), and **Windows Server 2019** (`17763.9625`).
   - Pure-NTDLL Windows Server & Insider edition detection, **Server Core / Dynamic Desktop** guard in setup (`/force` and `/extract` supported), and **optional WOW64 Feature-on-Demand** safety (automatically skips 32-bit `ExplorerPatcher.IA-32.dll` / `WOW6432Node` registration on Server 2028 hosts without WOW64).
@@ -59,16 +72,16 @@ Direct integration with Stefan Küng's [StExBar](https://tools.stefankueng.com/S
   - Click the badge or press **`Win+Alt+S`** to launch Server Manager, Services, Event Viewer, Task Manager, Computer Management, Hyper-V Manager, Admin Terminal, **PowerShell 7 inbox (`pwsh.exe`)**, **WSLc Linux Containers**, **Entra ID / Work or School**, and your recent Remote Desktop (`mstsc`) hosts.
 - **RDP Low-Bandwidth Mode (`ServerRdpLowBandwidth`):** Automatically detects Remote Desktop sessions (`SM_REMOTESESSION`) and disables taskbar blur/acrylic effects to save bandwidth and improve responsiveness.
 - **Group Policy (ADMX/ADML) & Unattended Profile Deployment:**
-  - Ready-to-deploy GPO templates in [`gpo/ExplorerPatcher.admx`](gpo/ExplorerPatcher.admx) and [`gpo/en-US/ExplorerPatcher.adml`](gpo/en-US/ExplorerPatcher.adml) (covering Taskbar, XP Address Bar, Clover Tabs, Bookmark Bar, Chrome Themes, Inline StExBar, and Server Tools) plus profiles [`gpo/profiles/windows-server-default.reg`](gpo/profiles/windows-server-default.reg) and [`gpo/profiles/windows-server-2028-insider.reg`](gpo/profiles/windows-server-2028-insider.reg) (packaged as `ep_gpo_templates_<ver>.zip`).
+  - Ready-to-deploy GPO templates in [`gpo/ExplorerPatcher.admx`](gpo/ExplorerPatcher.admx) and [`gpo/en-US/ExplorerPatcher.adml`](gpo/en-US/ExplorerPatcher.adml) (covering Taskbar, XP Address Bar, Clover Tabs, Bookmark Bar, Chrome Themes, Inline StExBar, Local NTFS MFT Search, and Server Tools) plus profiles [`gpo/profiles/windows-server-default.reg`](gpo/profiles/windows-server-default.reg) and [`gpo/profiles/windows-server-2028-insider.reg`](gpo/profiles/windows-server-2028-insider.reg) (packaged as `ep_gpo_templates_<ver>.zip`).
   - Deploy silently with a preconfigured profile: `ep_64_<ver>.exe /profile windows-server-2028-insider.reg`.
 
-### 5. Changing-Build Safety & Automation
+### 6. Changing-Build Safety & Automation
 - **Automated Build Tracker:** Live tracking of Windows Server LTSC releases, Hotpatch builds, official **Microsoft Tech Community Windows Server 2028 Insider Preview** flights, Flight Hub `29xxx` previews, GitHub runner images, and upstream `valinet/ExplorerPatcher` / `ep_taskbar` updates in [`WINDOWS_SERVER_BUILDS.md`](WINDOWS_SERVER_BUILDS.md) and [`windows-server-builds.json`](windows-server-builds.json) (updated daily via [`.github/workflows/track-windows-server-builds.yml`](.github/workflows/track-windows-server-builds.yml)).
 - **Build Guard:** Verifies the running Windows Server / Server 2028 Insider / client OS build against verified build ceilings (`ExplorerPatcher/BuildGuard.h`) and shows live compatibility status in Properties → About and startup logs.
 - **One-Click Diagnostics Bundle:** Open **Properties → Settings and Uninstall → Export diagnostics bundle to Desktop** (or run `rundll32.exe ExplorerPatcher.amd64.dll,ZZExportDiagnostics`) to export a `.zip` (using PowerShell 7 `pwsh.exe` or PowerShell 5.1) with OS/build info, Server edition, BuildLabEx, WOW64/PowerShell 7 status, Build Guard status, registry settings, and module versions.
 - **Automated Upstream Sync:** Daily workflow [`.github/workflows/upstream-sync.yml`](.github/workflows/upstream-sync.yml) checks `valinet/ExplorerPatcher` and opens a draft PR (or conflict report) whenever new upstream commits land.
 
-### 6. Classic XP / Win7 Shell Additions
+### 7. Classic XP / Win7 Shell Additions
 - **Classic XP Quick Launch Setup:** One-click **Setup Classic XP Quick Launch toolbar folder** in **Properties → Taskbar** creates `%APPDATA%\Microsoft\Internet Explorer\Quick Launch` populated with `Show Desktop.scf` and default shortcuts.
 - **Classic XP File Explorer `Backspace` → Up (`XPBackspaceGoesUp`):** Enabled in **Properties → File Explorer**, pressing `Backspace` while browsing a folder navigates up one parent directory (`Alt+Up`) instead of Back.
 
@@ -81,7 +94,7 @@ Direct integration with Stefan Küng's [StExBar](https://tools.stefankueng.com/S
    * **Symbols & Checksums:** `ep_symbols_<version>.zip` and `SHA256SUMS.txt`.
 2. Run `ep_64_<version>.exe` (or `ep_64_<version>.exe /profile path\to\profile.reg` for enterprise deployment). It will prompt for elevation, briefly restart `explorer.exe`, and install Explorer Patcher Extended.
 3. Right-click the taskbar and choose **Properties**:
-   * **File Explorer**: Enable optional **Clover-Style Chrome Tab Bar**, **Bookmark Bar**, **Chrome Theme** (built-in presets or custom `.crx`/`.zip`/folder), **Bookmark Manager / HTML Import-Export**, **Inline StExBar Command & Filter Bar**, **One-Click Official StExBar Download/Install/Enable**, **DWM Chrome Theme titlebar tinting**, mouse gestures, and **Classic XP Backspace key navigates Up**.
+   * **File Explorer**: Enable optional **Clover-Style Chrome Tab Bar**, **Bookmark Bar**, **Chrome Theme** (built-in presets or custom `.crx`/`.zip`/folder), **Bookmark Manager / HTML Import-Export**, **Inline StExBar Command & Filter Bar**, **One-Click Official StExBar Download/Install/Enable**, **Local NTFS MFT Windows Search Replacement** (`Ctrl+F` / `Win+S` / `Win+Alt+F`), **DWM Chrome Theme titlebar tinting**, mouse gestures, and **Classic XP Backspace key navigates Up**.
    * **Taskbar**: Configure Taskbar style, **XP Address Bar** (mode, target browser / WebView2 drawer, search engine, Always on Top, multi-monitor mirroring, COM DeskBand), **Windows Server status badge**, **RDP low-bandwidth mode**, and **Classic XP Quick Launch setup**.
    * **Settings and Uninstall / About**: Export a Diagnostics Bundle to Desktop and view live **Build Guard** status.
 
@@ -95,7 +108,7 @@ Releases follow ExplorerPatcher's 4-part version format aligned to the latest tr
 <OSMajorBuild>.<UBR>.<EPMajor>.<EPMinor>
 ```
 
-For example, **`26100.34034.72.5`** targets Windows Server 2025 build `26100.34034` (`KB5143580`) and Windows Server 2028 Insider Preview (`29716+`), Explorer Patcher Extended release `72.5`.
+For example, **`26100.34034.72.6`** targets Windows Server 2025 build `26100.34034` (`KB5143580`) and Windows Server 2028 Insider Preview (`29716+`), Explorer Patcher Extended release `72.6`.
 
 ## Uninstalling
 

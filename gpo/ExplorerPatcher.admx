@@ -309,5 +309,22 @@
       <enabledValue><decimal value="1" /></enabledValue>
       <disabledValue><decimal value="0" /></disabledValue>
     </policy>
+
+    <policy name="POL_ExplorerMftSearchMode"
+            class="User"
+            displayName="$(string.POL_ExplorerMftSearchMode)"
+            explainText="$(string.POL_ExplorerMftSearchMode_Help)"
+            presentation="$(presentation.POL_ExplorerMftSearchMode)"
+            key="Software\ExplorerPatcher">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <elements>
+        <enum id="ELEM_ExplorerMftSearchMode" valueName="ExplorerMftSearchMode" required="true">
+          <item displayName="$(string.OPT_MftSearch_Disabled)"><value><decimal value="0" /></value></item>
+          <item displayName="$(string.OPT_MftSearch_ExplorerOnly)"><value><decimal value="1" /></value></item>
+          <item displayName="$(string.OPT_MftSearch_Global)"><value><decimal value="2" /></value></item>
+        </enum>
+      </elements>
+    </policy>
   </policies>
 </policyDefinitions>

@@ -40,6 +40,7 @@
 #include "ServerTools.h"
 #include "ExplorerClover.h"
 #include "StExBarIntegration.h"
+#include "MftSearch.h"
 IEPWeather* epw = NULL;
 CRITICAL_SECTION lock_epw;
 int prev_total_h = 0;
@@ -6417,6 +6418,7 @@ void WINAPI LoadSettings(LPARAM lParam)
         XPAddressBar_ReloadSettings();
         ServerTools_ReloadSettings();
         ExplorerClover_ReloadSettings();
+        MftSearch_ReloadSettings();
 
         EnterCriticalSection(&lock_epw);
 
@@ -12057,6 +12059,7 @@ DWORD Inject(BOOL bIsExplorer)
     XPAddressBar_Start();
     ServerTools_Start();
     ExplorerClover_Start();
+    MftSearch_Start();
 
 
 
@@ -14176,5 +14179,15 @@ __declspec(dllexport) void CALLBACK ZZInstallStExBar(HWND hWnd, HINSTANCE hInsta
 __declspec(dllexport) void CALLBACK ZZEnableStExBar(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
 {
     StExBar_EnableInstalledInteractive(hWnd);
+}
+
+__declspec(dllexport) void CALLBACK ZZOpenMftSearch(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    MftSearch_Open(L"", L"");
+}
+
+__declspec(dllexport) void CALLBACK ZZMftBuildCache(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    MftSearch_BuildElevatedMftCache(hWnd);
 }
 #endif
