@@ -279,6 +279,9 @@
     <ClCompile Include="ExplorerClover.cpp">
       <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="StExBarIntegration.cpp">
+      <ExcludedFromBuild Condition="'$(WithMainPatcher)'!='true'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\libs\sws\SimpleWindowSwitcher\sws_def.h" />
@@ -302,6 +305,8 @@
     <ClInclude Include="dxgi_imp.h" />
     <ClInclude Include="ExplorerBookmarksCore.h" />
     <ClInclude Include="ExplorerClover.h" />
+    <ClInclude Include="StExBarCore.h" />
+    <ClInclude Include="StExBarIntegration.h" />
     <ClInclude Include="fmemopen.h" />
     <ClInclude Include="getline.h" />
     <ClInclude Include="HideExplorerSearchBar.h" />

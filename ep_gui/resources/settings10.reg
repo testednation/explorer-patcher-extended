@@ -252,6 +252,16 @@ Windows Registry Editor Version 5.00
 "ExplorerCloverDoubleClickClose"=dword:00000001
 ;b Double-click empty folder space in File Explorer to go Up one level
 "ExplorerCloverDoubleClickUp"=dword:00000001
+;q
+;t StExBar Inline Command & Filter Bar (tools.stefankueng.com/StExBar.html)
+;b Show inline StExBar Command & Filter Bar on File Explorer (Ctrl+M / Ctrl+Shift+C)
+"ExplorerStExBar"=dword:00000000
+;u Download, Install & Enable Official StExBar MSI (tools.stefankueng.com)...
+;install_stexbar
+;u Clear Explorer Toolbar Cache & Enable StExBar Inline
+;enable_stexbar
+;y StExBar Official Website & Documentation 🡕
+;https://tools.stefankueng.com/StExBar.html
 
 
 ;T %R:1301%

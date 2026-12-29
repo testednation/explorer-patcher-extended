@@ -39,6 +39,7 @@
 #include "XPAddressBar.h"
 #include "ServerTools.h"
 #include "ExplorerClover.h"
+#include "StExBarIntegration.h"
 IEPWeather* epw = NULL;
 CRITICAL_SECTION lock_epw;
 int prev_total_h = 0;
@@ -14165,5 +14166,15 @@ __declspec(dllexport) void CALLBACK ZZBrowseChromeTheme(HWND hWnd, HINSTANCE hIn
 __declspec(dllexport) void CALLBACK ZZManageBookmarks(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
 {
     ExplorerClover_ManageBookmarks(hWnd);
+}
+
+__declspec(dllexport) void CALLBACK ZZInstallStExBar(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    StExBar_DownloadInstallAndEnable(hWnd);
+}
+
+__declspec(dllexport) void CALLBACK ZZEnableStExBar(HWND hWnd, HINSTANCE hInstance, LPSTR lpszCmdLine, int nCmdShow)
+{
+    StExBar_EnableInstalledInteractive(hWnd);
 }
 #endif

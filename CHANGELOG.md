@@ -6,6 +6,15 @@ This document includes the same release notes as in the [Releases](https://githu
 
 Updated for latest Windows Server builds: Windows Server 2025 (`26100.34034` / `KB5143580`), Windows Server 2028 / vNext (`29716.1001` / `29728.1002`), Windows Server 2022 (`20348.6019` / `KB5143584`), and Windows Server 2019 (`17763.9625` / `KB5143582`).
 
+##### 5
+
+* **New Optional Inline StExBar Command & Filter Bar + One-Click Official StExBar Downloader/Enabler (100% Pure C/C++ — `ExplorerPatcher/StExBarCore.h`, `ExplorerPatcher/StExBarIntegration.cpp`):**
+  * Inspired by and directly integrated with Stefan Küng's [StExBar](https://tools.stefankueng.com/StExBar.html) (`stefankueng/tools`, GPLv2):
+  * **One-Click Download, Install & Enable Official StExBar (`ZZInstallStExBar`):** Accessible right from **Properties → File Explorer → Download, Install & Enable Official StExBar MSI (tools.stefankueng.com)...** (and the inline `StEx → Options` menu). Resolves the latest `StExBar_*` release via HTTPS WinINet (`StExBar64-*.msi` / `StExBar-*.msi`, fallback `StExBar 1.11.2`), downloads with live progress bar, installs via `msiexec.exe`, clears Explorer's cached Component Categories toolbar registry keys (`{00021493-...}\Enum` & `{00021494-...}\Enum`), enables third-party Explorer extensions, and activates the inline StExBar toolbar immediately.
+  * **Inline StExBar Command & Filter Bar (`ExplorerStExBar`):** Works natively on Windows 10, Windows 11 (including 24H2/25H2/26H2 where legacy IE COM bands are restricted), and Windows Server 2019–2028 — automatically styled with the active Chrome Theme!
+  * Includes **Options**, **Show system files** (live toggle), **Show extensions** (live toggle), **Console (`Ctrl+M`)**, **PowerShell** (PowerShell 7 `pwsh.exe` or Windows PowerShell; hold Left Win / Shift for Administrator), **Copy Names**, **Copy Paths (`Ctrl+Shift+C`)**, **New Folder**, **Regex Batch Rename** (live `std::wregex` preview modal with `$1`/`$2` capture groups), **Move to subfolder**, and the right-hand **Inline Command / Filter Box** (run shell commands in the current directory or prefix `/query` to filter & select items live in Explorer).
+  * Added **Clear Explorer Toolbar Cache & Enable StExBar Inline** (`ZZEnableStExBar`) and Enterprise Group Policy `POL_ExplorerStExBar` in `gpo/ExplorerPatcher.admx` & `gpo/en-US/ExplorerPatcher.adml`.
+
 ##### 4
 
 * **Renamed Repository to Explorer Patcher Extended (`testednation/explorer-patcher-extended`):**

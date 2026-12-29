@@ -88,6 +88,9 @@
       <string id="OPT_Theme_SunsetRose">Sunset Rose</string>
       <string id="OPT_Theme_Midnight">High Contrast Midnight</string>
       <string id="OPT_Theme_CustomCrx">Custom Chrome Theme (.crx / .zip / folder)</string>
+
+      <string id="POL_ExplorerStExBar">Inline StExBar Command &amp; Filter Bar for File Explorer</string>
+      <string id="POL_ExplorerStExBar_Help">Enables Explorer Patcher Extended's inline StExBar toolbar (Show system files, Show extensions, Console Ctrl+M, PowerShell, Copy Names, Copy Paths Ctrl+Shift+C, New Folder, Regex Batch Rename, Move to Subfolder, and inline command/filter box).</string>
     </stringTable>
 
     <presentationTable>

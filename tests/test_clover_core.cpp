@@ -1,5 +1,6 @@
 #include "../ExplorerPatcher/ChromeThemeCore.h"
 #include "../ExplorerPatcher/ExplorerBookmarksCore.h"
+#include "../ExplorerPatcher/StExBarCore.h"
 
 #include <cassert>
 #include <cstdio>
@@ -152,11 +153,53 @@ static void TestCrxAndZipExtraction(const std::string& crx2Path, const std::stri
     std::cout << "[PASS] Pure C++ RFC 1951 Inflate + CRX2 / CRX3 / ZIP theme loading\n";
 }
 
+static void TestStExBarCore()
+{
+    using namespace ep_stexbar;
+
+    const std::string fakeReleases = R"([
+      {"tag_name": "grepWin_2.1.5", "assets": [{"name": "grepWin-2.1.5.msi", "browser_download_url": "https://example.com/grepwin.msi"}]},
+      {"tag_name": "StExBar_1.11.2", "assets": [
+        {"name": "StExBar-1.11.2.msi", "browser_download_url": "https://github.com/stefankueng/tools/releases/download/StExBar_1.11.2/StExBar-1.11.2.msi"},
+        {"name": "StExBar64-1.11.2.msi", "browser_download_url": "https://github.com/stefankueng/tools/releases/download/StExBar_1.11.2/StExBar64-1.11.2.msi"}
+      ]}
+    ])";
+
+    StExBarReleaseInfo r64, r32;
+    assert(ParseStExBarLatestReleaseJson(fakeReleases, true, r64));
+    assert(r64.version == "1.11.2");
+    assert(r64.assetName == "StExBar64-1.11.2.msi");
+    assert(ParseStExBarLatestReleaseJson(fakeReleases, false, r32));
+    assert(r32.assetName == "StExBar-1.11.2.msi");
+
+    // StExBar's classic regex rename example from tools.stefankueng.com/StExBar.html
+    std::vector<std::wstring> files = {
+        L"Dire Straits - Brothers In Arms - Money For Nothing.mp3",
+        L"Dire Straits - Brothers In Arms - Walk Of Life.mp3"
+    };
+    std::vector<RenamePreviewRow> rows;
+    std::wstring err;
+    assert(BuildRegexRenamePreview(files, L"(.*) - (.*) - (.*)\\.mp3", L"$3.mp3", true, rows, err));
+    assert(rows.size() == 2);
+    assert(rows[0].newName == L"Money For Nothing.mp3" && rows[0].changed && rows[0].valid);
+    assert(rows[1].newName == L"Walk Of Life.mp3" && rows[1].changed && rows[1].valid);
+
+    assert(HasInvalidWindowsFilenameChars(L"bad:name.txt"));
+    assert(!HasInvalidWindowsFilenameChars(L"good_name.txt"));
+
+    // Filter matching (substring & wildcard glob)
+    assert(MatchesFilterQuery(L"ExplorerClover.cpp", L"clover"));
+    assert(MatchesFilterQuery(L"ExplorerClover.cpp", L"*.cpp"));
+    assert(!MatchesFilterQuery(L"ExplorerClover.cpp", L"*.h"));
+    std::cout << "[PASS] StExBar release resolver, Regex batch rename, & filter matcher\n";
+}
+
 int main(int argc, char** argv)
 {
     TestBuiltinPresetsAndTints();
     TestManifestJsonParser();
     TestBookmarksJsonAndHtmlRoundTrip();
+    TestStExBarCore();
     if (argc == 4)
     {
         TestCrxAndZipExtraction(argv[1], argv[2], argv[3]);

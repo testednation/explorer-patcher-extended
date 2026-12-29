@@ -297,5 +297,17 @@
         <text id="ELEM_ExplorerChromeThemePath" valueName="ExplorerChromeThemePath" required="false" />
       </elements>
     </policy>
+
+    <policy name="POL_ExplorerStExBar"
+            class="User"
+            displayName="$(string.POL_ExplorerStExBar)"
+            explainText="$(string.POL_ExplorerStExBar_Help)"
+            key="Software\ExplorerPatcher"
+            valueName="ExplorerStExBar">
+      <parentCategory ref="CAT_ExplorerPatcher" />
+      <supportedOn ref="SUPPORTED_Windows10AndServer" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
   </policies>
 </policyDefinitions>

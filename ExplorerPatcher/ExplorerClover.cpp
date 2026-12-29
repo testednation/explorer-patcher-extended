@@ -1,6 +1,7 @@
 #include "ExplorerClover.h"
 #include "ChromeTheme.h"
 #include "ExplorerBookmarksCore.h"
+#include "StExBarIntegration.h"
 
 #include <windowsx.h>
 #include <ShellAPI.h>
@@ -8,6 +9,7 @@
 #include <ShlGuid.h>
 #include <Shlwapi.h>
 #include <ExDisp.h>
+#include <CommCtrl.h>
 #include <commdlg.h>
 #include <dwmapi.h>
 #include <gdiplus.h>
@@ -27,6 +29,7 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "oleaut32.lib")
 #pragma comment(lib, "uuid.lib")
+#pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "comdlg32.lib")
 #pragma comment(lib, "gdiplus.lib")
 #pragma comment(lib, "dwmapi.lib")
@@ -38,6 +41,7 @@ namespace
     constexpr wchar_t kRegEpKey[]            = L"Software\\ExplorerPatcher";
     constexpr wchar_t kValTabsMode[]         = L"ExplorerCloverTabs";
     constexpr wchar_t kValBookmarkBar[]      = L"ExplorerBookmarkBar";
+    constexpr wchar_t kValStExBar[]          = L"ExplorerStExBar";
     constexpr wchar_t kValChromeTheme[]      = L"ExplorerChromeTheme";
     constexpr wchar_t kValChromeThemePath[]  = L"ExplorerChromeThemePath";
     constexpr wchar_t kValChromeThemeDwm[]   = L"ExplorerChromeThemeDwm";
@@ -68,6 +72,9 @@ namespace
         kActBookmarkCurrent = 7,
         kActBookmarkAll     = 8,
         kActToggleBookmarks = 9,
+        kActStExConsole     = 10,
+        kActStExCopyPaths   = 11,
+        kActStExNewFolder   = 12,
         kActTabIndexBase    = 100 // 101..109 for Ctrl+1..9
     };
 
@@ -83,6 +90,7 @@ namespace
     constexpr UINT kCmdTabCloseOthers   = 4009;
     constexpr UINT kCmdTabCloseRight    = 4010;
     constexpr UINT kCmdToggleBmBar      = 4011;
+    constexpr UINT kCmdToggleStExBar    = 4012;
 
     constexpr UINT kCmdBmOpenCur        = 4101;
     constexpr UINT kCmdBmOpenNewTab     = 4102;
@@ -101,12 +109,38 @@ namespace
     constexpr UINT kCmdThemeBrowseCrx   = 4210;
     constexpr UINT kCmdThemeToggleDwm   = 4211;
 
+    constexpr UINT kCmdStExDownload     = 4301;
+    constexpr UINT kCmdStExEnableCache  = 4302;
+    constexpr UINT kCmdStExWebsite      = 4303;
+
     constexpr UINT kCmdDynamicBmBase    = 5000; // Dynamic folder/overflow popup menu items
+
+    enum StExBtnId : int
+    {
+        kStExBtnOptions      = 0,
+        kStExBtnShowSys      = 1,
+        kStExBtnShowExt      = 2,
+        kStExBtnConsole      = 3,
+        kStExBtnPowerShell   = 4,
+        kStExBtnCopyNames    = 5,
+        kStExBtnCopyPaths    = 6,
+        kStExBtnNewFolder    = 7,
+        kStExBtnRename       = 8,
+        kStExBtnMoveSub      = 9,
+        kStExBtnCount        = 10
+    };
+
+    struct StExBtnVisual
+    {
+        int id = 0;
+        RECT rc = {};
+    };
 
     struct CloverSettings
     {
         DWORD tabsMode          = EP_CLOVER_TABS_DISABLED;
         DWORD bookmarkBar       = 0;
+        DWORD stExBar           = 0;
         DWORD chromeTheme       = ep_chrome_theme::PresetSystemChrome;
         std::wstring themePath;
         DWORD chromeThemeDwm    = 1;
@@ -136,6 +170,7 @@ namespace
     {
         uint64_t id = 0;
         HWND hwndBar = nullptr;
+        HWND hwndStExEdit = nullptr;
         std::vector<TabEntry> tabs;
         int activeTab = 0;
         RECT lastExplorerRect = {};
@@ -148,6 +183,7 @@ namespace
         int hoverBm = -1;
         bool hoverOverflow = false;
         bool hoverAddBm = false;
+        int hoverStExBtn = -1;
 
         bool draggingTab = false;
         int dragTabIdx = -1;
@@ -157,6 +193,7 @@ namespace
         RECT rcOverflow = {};
         RECT rcAddBm = {};
         std::vector<BookmarkVisualItem> visibleBms;
+        std::vector<StExBtnVisual> visibleStExBtns;
         size_t overflowStartIndex = 0;
         bool hasOverflow = false;
     };
@@ -184,6 +221,7 @@ namespace
 
         HFONT hFontUi = nullptr;
         HFONT hFontBold = nullptr;
+        HBRUSH hStExEditBrush = nullptr;
         UINT fontDpi = 96;
 
         std::map<std::wstring, HICON> iconCache;
@@ -196,6 +234,7 @@ namespace
 
         std::atomic<bool> activeAny{ false };
         std::atomic<bool> tabsEnabled{ false };
+        std::atomic<bool> stExEnabled{ false };
         std::atomic<bool> doubleClickUpEnabled{ false };
     };
 
@@ -679,9 +718,14 @@ namespace
         return (g_cl.cfg.bookmarkBar != 0) ? ScaleDip(28, dpi) : 0;
     }
 
+    int GetStExRowHeightPx(UINT dpi)
+    {
+        return (g_cl.cfg.stExBar != 0) ? ScaleDip(28, dpi) : 0;
+    }
+
     int GetTotalBarHeightPx(UINT dpi)
     {
-        return GetTabRowHeightPx(dpi) + GetBookmarkRowHeightPx(dpi);
+        return GetTabRowHeightPx(dpi) + GetBookmarkRowHeightPx(dpi) + GetStExRowHeightPx(dpi);
     }
 
     // -------------------------------------------------------------------------
@@ -1079,6 +1123,41 @@ namespace
         return nullptr;
     }
 
+    LRESULT CALLBACK StExEditSubclassProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR)
+    {
+        if (msg == WM_KEYDOWN)
+        {
+            if (wp == VK_RETURN)
+            {
+                HWND hBar = GetParent(hwnd);
+                TabGroup* g = FindGroupByBar(hBar);
+                if (g && !g->tabs.empty())
+                {
+                    wchar_t buf[1024] = {};
+                    GetWindowTextW(hwnd, buf, ARRAYSIZE(buf));
+                    HWND hExp = g->tabs[static_cast<size_t>(g->activeTab)].hwndExplorer;
+                    bool elevated = ((GetKeyState(VK_LWIN) & 0x8000) != 0) ||
+                                    (((GetKeyState(VK_CONTROL) & 0x8000) != 0) && ((GetKeyState(VK_SHIFT) & 0x8000) != 0));
+                    StExBar_ExecuteInlineCommandOrFilter(hExp, buf, elevated ? TRUE : FALSE);
+                    if (buf[0] != L'/' && buf[0] != L':')
+                        SetWindowTextW(hwnd, L"");
+                    SetForegroundWindow(hExp);
+                }
+                return 0;
+            }
+            if (wp == VK_ESCAPE)
+            {
+                SetWindowTextW(hwnd, L"");
+                HWND hBar = GetParent(hwnd);
+                TabGroup* g = FindGroupByBar(hBar);
+                if (g && !g->tabs.empty())
+                    SetForegroundWindow(g->tabs[static_cast<size_t>(g->activeTab)].hwndExplorer);
+                return 0;
+            }
+        }
+        return DefSubclassProc(hwnd, msg, wp, lp);
+    }
+
     HWND CreateBarWindowForGroup(HWND hwndOwner)
     {
         HWND hwndBar = CreateWindowExW(
@@ -1090,6 +1169,28 @@ namespace
             hwndOwner, nullptr, GetModuleHandleW(nullptr), nullptr);
         if (hwndBar) DragAcceptFiles(hwndBar, TRUE);
         return hwndBar;
+    }
+
+    void EnsureStExEditControl(TabGroup& g, UINT dpi)
+    {
+        if (!g.hwndBar || !IsWindow(g.hwndBar)) return;
+        if (!g.hwndStExEdit || !IsWindow(g.hwndStExEdit))
+        {
+            g.hwndStExEdit = CreateWindowExW(
+                WS_EX_CLIENTEDGE,
+                L"EDIT",
+                L"",
+                WS_CHILD | ES_AUTOHSCROLL,
+                0, 0, ScaleDip(160, dpi), ScaleDip(22, dpi),
+                g.hwndBar, nullptr, GetModuleHandleW(nullptr), nullptr);
+            if (g.hwndStExEdit)
+            {
+                EnsureFonts(dpi);
+                SendMessageW(g.hwndStExEdit, WM_SETFONT, reinterpret_cast<WPARAM>(g_cl.hFontUi), TRUE);
+                SendMessageW(g.hwndStExEdit, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"Cmd or /filter..."));
+                SetWindowSubclass(g.hwndStExEdit, StExEditSubclassProc, 1, 0);
+            }
+        }
     }
 
     void SyncBarPlacement(TabGroup& g)
@@ -1138,6 +1239,9 @@ namespace
         if (!g.hwndBar || !IsWindow(g.hwndBar))
             g.hwndBar = CreateBarWindowForGroup(hActiveExp);
         if (!g.hwndBar) return;
+
+        if (g_cl.cfg.stExBar != 0)
+            EnsureStExEditControl(g, dpi);
 
         // Re-owner to the currently active tab's Explorer window so Z-order tracks natively
         SetWindowLongPtrW(g.hwndBar, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(hActiveExp));
@@ -1245,7 +1349,7 @@ namespace
 
     void ReconcileExplorerWindows()
     {
-        const bool wantBar = (g_cl.cfg.tabsMode != EP_CLOVER_TABS_DISABLED) || (g_cl.cfg.bookmarkBar != 0);
+        const bool wantBar = (g_cl.cfg.tabsMode != EP_CLOVER_TABS_DISABLED) || (g_cl.cfg.bookmarkBar != 0) || (g_cl.cfg.stExBar != 0);
         const bool wantDwm = (g_cl.cfg.chromeTheme != ep_chrome_theme::PresetSystemChrome || g_cl.theme.data.isCustom) &&
                              (g_cl.cfg.chromeThemeDwm != 0);
 
@@ -1703,6 +1807,112 @@ namespace
             }
         }
 
+        // 3. Paint Inline StExBar Command & Filter Row (tools.stefankueng.com/StExBar.html)
+        g.visibleStExBtns.clear();
+        int stExRowH = GetStExRowHeightPx(dpi);
+        if (stExRowH > 0)
+        {
+            int stY = tabRowH + bmRowH;
+            RECT rcStStrip = { 0, stY, cw, stY + stExRowH };
+            ep_chrome_theme::PaintThemeBackground(hdc, rcStStrip, g_cl.theme, ep_chrome_theme::kSurfaceToolbar, g.activeWindow);
+
+            if (bmRowH > 0)
+            {
+                HPEN hRowSep = CreatePen(PS_SOLID, 1, ep_chrome_theme::ToColorRef(td.separator));
+                HGDIOBJ hOldP = SelectObject(hdc, hRowSep);
+                MoveToEx(hdc, 0, stY, nullptr);
+                LineTo(hdc, cw, stY);
+                SelectObject(hdc, hOldP);
+                DeleteObject(hRowSep);
+            }
+
+            Gdiplus::Graphics gfx(hdc);
+            gfx.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+            SelectObject(hdc, g_cl.hFontUi);
+            SetBkMode(hdc, TRANSPARENT);
+
+            int padX = ScaleDip(8, dpi);
+            int editW = (std::min)(ScaleDip(196, dpi), (std::max)(ScaleDip(110, dpi), cw / 5));
+            int maxBtnRight = cw - padX - editW - ScaleDip(8, dpi);
+            int curX = padX;
+            int itemY = stY + ScaleDip(3, dpi);
+            int itemH = stExRowH - ScaleDip(6, dpi);
+
+            // "StEx" badge label
+            SelectObject(hdc, g_cl.hFontBold);
+            SetTextColor(hdc, ep_chrome_theme::ToColorRef(td.accent));
+            RECT rcBrand = { curX, itemY, curX + ScaleDip(34, dpi), itemY + itemH };
+            DrawTextW(hdc, L"StEx", -1, &rcBrand, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            curX += ScaleDip(36, dpi);
+
+            SelectObject(hdc, g_cl.hFontUi);
+            bool sysShown = (StExBar_AreSystemFilesShown() != FALSE);
+            bool extShown = (StExBar_AreExtensionsShown() != FALSE);
+
+            static const wchar_t* kStLabels[kStExBtnCount] = {
+                L"Options",
+                L"Show system files",
+                L"Show extensions",
+                L"Console",
+                L"PowerShell",
+                L"Copy Names",
+                L"Copy Paths",
+                L"New Folder",
+                L"Rename",
+                L"Move to subfolder"
+            };
+
+            for (int b = 0; b < kStExBtnCount; ++b)
+            {
+                SIZE tsz = {};
+                const wchar_t* lbl = kStLabels[b];
+                GetTextExtentPoint32W(hdc, lbl, static_cast<int>(wcslen(lbl)), &tsz);
+                int bw = static_cast<int>(tsz.cx) + ScaleDip(14, dpi);
+                if (curX + bw > maxBtnRight) break;
+
+                RECT rcB = { curX, itemY, curX + bw, itemY + itemH };
+                bool isToggled = (b == kStExBtnShowSys && sysShown) || (b == kStExBtnShowExt && extShown);
+                bool isHov = (b == g.hoverStExBtn);
+
+                if (isToggled || isHov)
+                {
+                    Gdiplus::GraphicsPath hp;
+                    DrawRoundedRectPath(hp, static_cast<float>(rcB.left), static_cast<float>(rcB.top),
+                                        static_cast<float>(bw), static_cast<float>(itemH), static_cast<float>(ScaleDip(4, dpi)));
+                    if (isToggled)
+                    {
+                        Gdiplus::SolidBrush tbr(Gdiplus::Color(isHov ? 85 : 55, td.accent.r, td.accent.g, td.accent.b));
+                        gfx.FillPath(&tbr, &hp);
+                        Gdiplus::Pen tpen(Gdiplus::Color(170, td.accent.r, td.accent.g, td.accent.b), 1.0f);
+                        gfx.DrawPath(&tpen, &hp);
+                    }
+                    else
+                    {
+                        Gdiplus::SolidBrush hbr(Gdiplus::Color(255, td.bookmarkHover.r, td.bookmarkHover.g, td.bookmarkHover.b));
+                        gfx.FillPath(&hbr, &hp);
+                    }
+                }
+
+                SetTextColor(hdc, ep_chrome_theme::ToColorRef(td.bookmarkText));
+                DrawTextW(hdc, lbl, -1, &rcB, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                g.visibleStExBtns.push_back({ b, rcB });
+                curX += bw + ScaleDip(3, dpi);
+            }
+
+            // Position inline Command / Filter EDIT box on the right edge
+            if (g.hwndStExEdit && IsWindow(g.hwndStExEdit))
+            {
+                int ex = cw - padX - editW;
+                int ey = stY + ScaleDip(3, dpi);
+                int eh = stExRowH - ScaleDip(6, dpi);
+                SetWindowPos(g.hwndStExEdit, nullptr, ex, ey, editW, eh, SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            }
+        }
+        else if (g.hwndStExEdit && IsWindow(g.hwndStExEdit))
+        {
+            ShowWindow(g.hwndStExEdit, SW_HIDE);
+        }
+
         // Bottom 1px border separating bar from Explorer content
         HPEN hSep = CreatePen(PS_SOLID, 1, ep_chrome_theme::ToColorRef(td.separator));
         HGDIOBJ hOldPen = SelectObject(hdc, hSep);
@@ -2082,16 +2292,128 @@ namespace
     // -------------------------------------------------------------------------
     // Clover Bar Window Procedure
     // -------------------------------------------------------------------------
+    void ShowStExBarOptionsMenu(HWND hwndBar, POINT ptScreen)
+    {
+        HMENU hMenu = CreatePopupMenu();
+        bool officialInstalled = (StExBar_IsOfficialInstalled() != FALSE);
+        AppendMenuW(hMenu, MF_STRING, kCmdStExDownload,
+                    officialInstalled ? L"Reinstall / Update Official StExBar MSI (tools.stefankueng.com)..."
+                                      : L"Download, Install & Enable Official StExBar MSI...");
+        AppendMenuW(hMenu, MF_STRING, kCmdStExEnableCache, L"Clear Explorer Toolbar Cache & Enable StExBar");
+        AppendMenuW(hMenu, MF_STRING, kCmdStExWebsite, L"Open StExBar Website (tools.stefankueng.com/StExBar.html)");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(hMenu, MF_STRING | (g_cl.cfg.stExBar ? MF_CHECKED : 0), kCmdToggleStExBar, L"Show Inline StExBar Command & Filter Bar");
+        AppendMenuW(hMenu, MF_STRING | (g_cl.cfg.bookmarkBar ? MF_CHECKED : 0), kCmdToggleBmBar, L"Show Bookmark Bar\tCtrl+Shift+B");
+        AppendChromeThemeSubmenu(hMenu);
+
+        SetForegroundWindow(hwndBar);
+        UINT cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_LEFTALIGN | TPM_TOPALIGN, ptScreen.x, ptScreen.y, 0, hwndBar, nullptr);
+        DestroyMenu(hMenu);
+
+        switch (cmd)
+        {
+        case kCmdStExDownload:
+            StExBar_DownloadInstallAndEnable(hwndBar);
+            break;
+        case kCmdStExEnableCache:
+            StExBar_EnableInstalledInteractive(hwndBar);
+            break;
+        case kCmdStExWebsite:
+            ShellExecuteW(hwndBar, L"open", L"https://tools.stefankueng.com/StExBar.html", nullptr, nullptr, SW_SHOWNORMAL);
+            break;
+        case kCmdToggleStExBar:
+            WriteRegDword(HKEY_CURRENT_USER, kRegEpKey, kValStExBar, g_cl.cfg.stExBar ? 0u : 1u);
+            ExplorerClover_ReloadSettings();
+            break;
+        case kCmdToggleBmBar:
+            WriteRegDword(HKEY_CURRENT_USER, kRegEpKey, kValBookmarkBar, g_cl.cfg.bookmarkBar ? 0u : 1u);
+            ExplorerClover_ReloadSettings();
+            break;
+        default:
+            HandleThemeMenuCommand(hwndBar, cmd);
+            break;
+        }
+    }
+
+    void HandleStExBarButtonClick(HWND hwndBar, TabGroup& g, int btnId, const RECT& rcBtn)
+    {
+        if (g.tabs.empty()) return;
+        HWND hExp = g.tabs[static_cast<size_t>(g.activeTab)].hwndExplorer;
+        bool elevated = ((GetKeyState(VK_LWIN) & 0x8000) != 0) || ((GetKeyState(VK_SHIFT) & 0x8000) != 0);
+
+        switch (btnId)
+        {
+        case kStExBtnOptions:
+        {
+            POINT scr = { rcBtn.left, rcBtn.bottom };
+            ClientToScreen(hwndBar, &scr);
+            ShowStExBarOptionsMenu(hwndBar, scr);
+            break;
+        }
+        case kStExBtnShowSys:
+            StExBar_ToggleSystemFiles(hExp);
+            InvalidateRect(hwndBar, nullptr, FALSE);
+            break;
+        case kStExBtnShowExt:
+            StExBar_ToggleExtensions(hExp);
+            InvalidateRect(hwndBar, nullptr, FALSE);
+            break;
+        case kStExBtnConsole:
+            StExBar_OpenConsole(hExp, FALSE, elevated ? TRUE : FALSE);
+            break;
+        case kStExBtnPowerShell:
+            StExBar_OpenConsole(hExp, TRUE, elevated ? TRUE : FALSE);
+            break;
+        case kStExBtnCopyNames:
+            StExBar_CopySelectedItems(hExp, FALSE);
+            break;
+        case kStExBtnCopyPaths:
+            StExBar_CopySelectedItems(hExp, TRUE);
+            break;
+        case kStExBtnNewFolder:
+            StExBar_CreateNewFolder(hExp);
+            break;
+        case kStExBtnRename:
+            StExBar_ShowRegexRenameDialog(hwndBar, hExp);
+            break;
+        case kStExBtnMoveSub:
+            StExBar_MoveSelectedToSubfolder(hwndBar, hExp);
+            break;
+        }
+    }
+
     LRESULT CALLBACK CloverBarWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     {
         TabGroup* g = FindGroupByBar(hwnd);
         UINT dpi = GetWindowDpiSafe(hwnd);
         int tabRowH = GetTabRowHeightPx(dpi);
+        int bmRowH  = GetBookmarkRowHeightPx(dpi);
+        int stRowY  = tabRowH + bmRowH;
 
         switch (msg)
         {
         case WM_MOUSEACTIVATE:
+            if (g && g->hwndStExEdit && IsWindow(g->hwndStExEdit))
+            {
+                POINT pt = {};
+                GetCursorPos(&pt);
+                RECT rcEd = {};
+                if (GetWindowRect(g->hwndStExEdit, &rcEd) && PtInRect(&rcEd, pt))
+                    return MA_ACTIVATE;
+            }
             return MA_NOACTIVATE;
+
+        case WM_CTLCOLOREDIT:
+        {
+            HDC hdcEd = reinterpret_cast<HDC>(wp);
+            const auto& td = g_cl.theme.data;
+            COLORREF bg = ep_chrome_theme::ToColorRef(td.frame);
+            SetTextColor(hdcEd, ep_chrome_theme::ToColorRef(td.bookmarkText));
+            SetBkColor(hdcEd, bg);
+            if (!g_cl.hStExEditBrush)
+                g_cl.hStExEditBrush = CreateSolidBrush(bg);
+            return reinterpret_cast<LRESULT>(g_cl.hStExEditBrush);
+        }
 
         case WM_PAINT:
             if (g) PaintCloverBar(hwnd, *g);
@@ -2132,15 +2454,16 @@ namespace
             TRACKMOUSEEVENT tme = { sizeof(tme), TME_LEAVE, hwnd, 0 };
             TrackMouseEvent(&tme);
 
-            int oldHoverTab = g->hoverTab, oldHoverClose = g->hoverCloseTab, oldHoverBm = g->hoverBm;
+            int oldHoverTab = g->hoverTab, oldHoverClose = g->hoverCloseTab, oldHoverBm = g->hoverBm, oldHoverSt = g->hoverStExBtn;
             bool oldNew = g->hoverNewTab, oldOv = g->hoverOverflow, oldAdd = g->hoverAddBm;
 
             g->hoverTab = -1;
             g->hoverCloseTab = -1;
             g->hoverNewTab = (tabRowH > 0 && PtInRect(&g->rcNewTab, pt) != FALSE);
             g->hoverBm = -1;
-            g->hoverOverflow = (g->hasOverflow && PtInRect(&g->rcOverflow, pt) != FALSE);
-            g->hoverAddBm = PtInRect(&g->rcAddBm, pt) != FALSE;
+            g->hoverOverflow = (bmRowH > 0 && g->hasOverflow && PtInRect(&g->rcOverflow, pt) != FALSE);
+            g->hoverAddBm = (bmRowH > 0 && PtInRect(&g->rcAddBm, pt) != FALSE);
+            g->hoverStExBtn = -1;
 
             if (tabRowH > 0 && pt.y < tabRowH)
             {
@@ -2155,7 +2478,7 @@ namespace
                     }
                 }
             }
-            else
+            else if (bmRowH > 0 && pt.y < stRowY)
             {
                 for (const auto& vb : g->visibleBms)
                 {
@@ -2166,9 +2489,20 @@ namespace
                     }
                 }
             }
+            else if (pt.y >= stRowY)
+            {
+                for (const auto& sb : g->visibleStExBtns)
+                {
+                    if (PtInRect(&sb.rc, pt))
+                    {
+                        g->hoverStExBtn = sb.id;
+                        break;
+                    }
+                }
+            }
 
             if (oldHoverTab != g->hoverTab || oldHoverClose != g->hoverCloseTab || oldHoverBm != g->hoverBm ||
-                oldNew != g->hoverNewTab || oldOv != g->hoverOverflow || oldAdd != g->hoverAddBm)
+                oldHoverSt != g->hoverStExBtn || oldNew != g->hoverNewTab || oldOv != g->hoverOverflow || oldAdd != g->hoverAddBm)
             {
                 InvalidateRect(hwnd, nullptr, FALSE);
             }
@@ -2184,6 +2518,7 @@ namespace
                 g->hoverBm = -1;
                 g->hoverOverflow = false;
                 g->hoverAddBm = false;
+                g->hoverStExBtn = -1;
                 InvalidateRect(hwnd, nullptr, FALSE);
             }
             return 0;
@@ -2217,7 +2552,7 @@ namespace
                     }
                 }
             }
-            else
+            else if (bmRowH > 0 && pt.y < stRowY)
             {
                 if (PtInRect(&g->rcAddBm, pt))
                 {
@@ -2247,6 +2582,17 @@ namespace
                             bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
                             OpenBookmarkTarget(g, bm.target, bm.arguments, ctrl, false);
                         }
+                        return 0;
+                    }
+                }
+            }
+            else if (pt.y >= stRowY)
+            {
+                for (const auto& sb : g->visibleStExBtns)
+                {
+                    if (PtInRect(&sb.rc, pt))
+                    {
+                        HandleStExBarButtonClick(hwnd, *g, sb.id, sb.rc);
                         return 0;
                     }
                 }
@@ -2310,7 +2656,7 @@ namespace
                     }
                 }
             }
-            else
+            else if (bmRowH > 0 && pt.y < stRowY)
             {
                 for (const auto& vb : g->visibleBms)
                 {
@@ -2338,12 +2684,16 @@ namespace
                     if (PtInRect(&g->tabs[static_cast<size_t>(i)].rcTab, pt)) { hit = i; break; }
                 ShowTabContextMenu(hwnd, *g, hit, scr);
             }
-            else
+            else if (bmRowH > 0 && pt.y < stRowY)
             {
                 int hitBm = -1;
                 for (const auto& vb : g->visibleBms)
                     if (PtInRect(&vb.rc, pt)) { hitBm = static_cast<int>(vb.index); break; }
                 ShowBookmarkContextMenu(hwnd, *g, hitBm, scr);
+            }
+            else
+            {
+                ShowStExBarOptionsMenu(hwnd, scr);
             }
             return 0;
         }
@@ -2446,6 +2796,21 @@ namespace
         case kActBookmarkAll:
             BookmarkAllTabsInGroup(*g);
             break;
+        case kActStExConsole:
+            if (!g->tabs.empty())
+            {
+                bool elevated = (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0;
+                StExBar_OpenConsole(g->tabs[static_cast<size_t>(g->activeTab)].hwndExplorer, FALSE, elevated ? TRUE : FALSE);
+            }
+            break;
+        case kActStExCopyPaths:
+            if (!g->tabs.empty())
+                StExBar_CopySelectedItems(g->tabs[static_cast<size_t>(g->activeTab)].hwndExplorer, TRUE);
+            break;
+        case kActStExNewFolder:
+            if (!g->tabs.empty())
+                StExBar_CreateNewFolder(g->tabs[static_cast<size_t>(g->activeTab)].hwndExplorer);
+            break;
         default:
             if (action >= kActTabIndexBase + 1 && action <= kActTabIndexBase + 9 && !g->tabs.empty())
             {
@@ -2462,6 +2827,7 @@ namespace
     {
         g_cl.cfg.tabsMode         = ReadRegDword(HKEY_CURRENT_USER, kRegEpKey, kValTabsMode, EP_CLOVER_TABS_DISABLED);
         g_cl.cfg.bookmarkBar      = ReadRegDword(HKEY_CURRENT_USER, kRegEpKey, kValBookmarkBar, 0);
+        g_cl.cfg.stExBar          = ReadRegDword(HKEY_CURRENT_USER, kRegEpKey, kValStExBar, 0);
         g_cl.cfg.chromeTheme      = ReadRegDword(HKEY_CURRENT_USER, kRegEpKey, kValChromeTheme, ep_chrome_theme::PresetSystemChrome);
         g_cl.cfg.themePath        = ReadRegString(HKEY_CURRENT_USER, kRegEpKey, kValChromeThemePath);
         g_cl.cfg.chromeThemeDwm   = ReadRegDword(HKEY_CURRENT_USER, kRegEpKey, kValChromeThemeDwm, 1);
@@ -2471,11 +2837,13 @@ namespace
         g_cl.cfg.doubleClickUp    = ReadRegDword(HKEY_CURRENT_USER, kRegEpKey, kValDoubleClickUp, 1);
 
         ep_chrome_theme::LoadActiveTheme(g_cl.cfg.chromeTheme, g_cl.cfg.themePath, QuerySystemDarkApps(), g_cl.theme);
+        if (g_cl.hStExEditBrush) { DeleteObject(g_cl.hStExEditBrush); g_cl.hStExEditBrush = nullptr; }
         LoadBookmarksFromDisk(g_cl.bookmarks);
 
-        bool any = (g_cl.cfg.tabsMode != EP_CLOVER_TABS_DISABLED) || (g_cl.cfg.bookmarkBar != 0);
+        bool any = (g_cl.cfg.tabsMode != EP_CLOVER_TABS_DISABLED) || (g_cl.cfg.bookmarkBar != 0) || (g_cl.cfg.stExBar != 0);
         g_cl.activeAny.store(any);
         g_cl.tabsEnabled.store(g_cl.cfg.tabsMode != EP_CLOVER_TABS_DISABLED);
+        g_cl.stExEnabled.store(g_cl.cfg.stExBar != 0);
         g_cl.doubleClickUpEnabled.store(any && g_cl.cfg.doubleClickUp != 0);
 
         ReconcileExplorerWindows();
@@ -2561,6 +2929,7 @@ namespace
                     {
                         WPARAM act = 0;
                         bool tabsOn = g_cl.tabsEnabled.load();
+                        bool stExOn = g_cl.stExEnabled.load();
                         if (kb->vkCode == 'T' && !shift && tabsOn)         act = kActNewTab;
                         else if (kb->vkCode == 'W' && !shift && tabsOn)    act = kActCloseTab;
                         else if (kb->vkCode == 'T' && shift && tabsOn)     act = kActReopenTab;
@@ -2570,6 +2939,8 @@ namespace
                         else if (kb->vkCode == 'D' && !shift)              act = kActBookmarkCurrent;
                         else if (kb->vkCode == 'D' && shift)               act = kActBookmarkAll;
                         else if (kb->vkCode == 'B' && shift)               act = kActToggleBookmarks;
+                        else if (kb->vkCode == 'M' && !shift && stExOn)    act = kActStExConsole;
+                        else if (kb->vkCode == 'C' && shift && stExOn)     act = kActStExCopyPaths;
                         else if (tabsOn && !shift && kb->vkCode >= '1' && kb->vkCode <= '9')
                             act = kActTabIndexBase + (kb->vkCode - '0');
 
